@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git pull --ff-only:*)",
+      "Bash(git push -u origin:*)",
+      "Bash(git push origin HEAD:*)",
+      "Bash(git rebase origin/main:*)",
+      "Bash(git stash:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git remote -v:*)",
+      "Bash(gh auth status:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh repo view:*)",
+      "Bash(cmake:*)",
+      "Bash(ctest:*)",
+      "Bash(bash scripts/:*)",
+      "Bash(python tests/:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(python3 tests/:*)",
+      "Bash(python3 -m pytest:*)",
+      "Bash(python -m pip show:*)",
+      "Bash(python --version:*)",
+      "Bash(source .venv/bin/activate:*)",
+      "Bash(.venv/bin/python tests/:*)",
+      "Bash(.venv/bin/python -m pytest:*)",
+      "Bash(sw_vers:*)",
+      "Bash(uname:*)",
+      "Bash(xcodebuild -version:*)",
+      "Bash(xcodebuild -showsdks:*)",
+      "Bash(xcodebuild -list:*)",
+      "Bash(xcodebuild build:*)",
+      "Bash(xcode-select -p:*)",
+      "Bash(lipo -info:*)",
+      "Bash(xattr -l:*)",
+      "Bash(codesign -dv:*)",
+      "Bash(rg:*)",
+      "Bash(ls:*)",
+      "Bash(hostname:*)",
+      "WebFetch(domain:graphisoft.com)",
+      "WebFetch(domain:graphisoft.github.io)",
+      "WebFetch(domain:community.graphisoft.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:pypi.org)",
+      "WebFetch(domain:cmake.org)",
+      "WebFetch(domain:learn.microsoft.com)"
+    ],
+    "ask": [
+      "Bash(gh pr merge:*)",
+      "Bash(gh release:*)",
+      "Bash(git tag:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git branch -D:*)",
+      "Bash(rm:*)",
+      "Bash(pip install:*)",
+      "Bash(python -m pip install:*)",
+      "Bash(brew:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean -fdx:*)",
+      "Bash(rm -rf:*)",
+      "Bash(gh repo delete:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pfx)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

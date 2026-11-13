@@ -1,0 +1,45 @@
+# Build output
+build/
+out/
+cmake-build-*/
+Build/
+[Dd]ebug/
+[Rr]elease/
+*.bundle/
+DerivedData/
+
+# IDE state
+.vscode/*
+!.vscode/extensions.json
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Downloaded dependencies (e.g. the API DevKit, if fetched into the repo folder)
+/deps/
+/_deps/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+*.p12
+*.pem
+*.key
+.claude/settings.local.json
+
+# Archicad side files (verify extensions for your version; keep fixtures in tests/fixtures/)
+*.bpn
+*.lck
+*.bak
+
+# OS
+.DS_Store
+
+# Logs
+*.log
