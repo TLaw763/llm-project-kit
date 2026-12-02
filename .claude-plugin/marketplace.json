@@ -1,0 +1,11 @@
+{
+  "name": "llm-project-kit",
+  "owner": { "name": "TLaw763" },
+  "plugins": [
+    {
+      "name": "project-kit",
+      "source": "./",
+      "description": "Start or adopt a project with a handoff, decision register, tracker and handover docs, and keep track of all your projects across sessions."
+    }
+  ]
+}
