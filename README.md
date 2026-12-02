@@ -105,3 +105,7 @@ skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/
 skills/projects/           SKILL.md
 tests/smoke.sh             scaffolds a project and checks it (CI runs it)
 ```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). The Archicad add-on edition this started from is tagged [`archicad-edition`](https://github.com/TLaw763/llm-project-kit/tree/archicad-edition).

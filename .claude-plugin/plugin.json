@@ -2,7 +2,18 @@
   "name": "project-kit",
   "version": "1.0.0",
   "description": "A project system for working with an AI assistant across many sessions and many projects: handoff, decision register, tracker, handover docs and a cross-project registry. Any tech stack.",
-  "author": { "name": "TLaw763", "url": "https://github.com/TLaw763" },
+  "author": {
+    "name": "TLaw763",
+    "url": "https://github.com/TLaw763"
+  },
   "repository": "https://github.com/TLaw763/llm-project-kit",
-  "keywords": ["project-management", "handoff", "decisions", "tracker", "multi-session", "agents-md"]
+  "keywords": [
+    "project-management",
+    "handoff",
+    "decisions",
+    "tracker",
+    "multi-session",
+    "agents-md"
+  ],
+  "license": "MIT"
 }
