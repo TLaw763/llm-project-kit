@@ -36,7 +36,7 @@ grep -q '^\*\*Last updated:\*\*' context/SESSION-HANDOFF.md || err "handoff lack
 grep -q '^\*\*Last updated:\*\*' PROJECT_STATUS.md || err "PROJECT_STATUS.md lacks a '**Last updated:**' line"
 
 # Keep the handoff short: at most 2 session blocks (### YYYY-MM-DD ...) outside comments.
-blocks=$(awk '/<!--/{c=1} /-->/{c=0; next} !c && /^### [0-9]{4}-[0-9]{2}-[0-9]{2}/' context/SESSION-HANDOFF.md | wc -l | tr -d ' ')
+blocks=$(awk '/<!--/{c=1} /-->/{c=0; next} !c && /^### [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/' context/SESSION-HANDOFF.md | wc -l | tr -d ' ')
 if [ "$blocks" -gt 2 ]; then err "handoff has $blocks session blocks; archive older ones to docs/session-notes/"; else ok "handoff has $blocks session block(s)"; fi
 
 # No obvious secrets in tracked text files.

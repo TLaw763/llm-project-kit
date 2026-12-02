@@ -15,6 +15,12 @@ grep -q 'Smoke & Test' AGENTS.md
 out="$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/session-start.sh)"
 grep -q 'First thing next session' <<<"$out"
 
+# The handoff check counts session blocks (POSIX awk, no {n} intervals) and fails at three.
+for d in 2026-01-01 2026-01-02; do printf '\n### %s: test (ci)\n' "$d" >> context/SESSION-HANDOFF.md; done
+bash scripts/check-context.sh >/dev/null
+printf '\n### 2026-01-03: test (ci)\n' >> context/SESSION-HANDOFF.md
+if bash scripts/check-context.sh >/dev/null; then echo "three session blocks should fail"; exit 1; fi
+
 # Adopt: existing files are never overwritten.
 mkdir "$tmp/a" && echo keep > "$tmp/a/README.md"
 out="$(bash "$kit/scaffold.sh" "$tmp/a" a)"
