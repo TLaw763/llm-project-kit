@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LLM Project Kit: pick up where we left off</title>
+<style>
+  /* Fonts come from the portfolio site's build; FONT_DIR is substituted by record.mjs. */
+  @font-face { font-family: "Plex"; src: url("FONT_DIR/cdec7fa3927eb560-s.p.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Plex"; src: url("FONT_DIR/af5dd2b5d3f396f3-s.p.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Plex"; src: url("FONT_DIR/fe486b1aba70499c-s.p.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Pixel"; src: url("OG_DIR/Silkscreen-Regular.ttf"); }
+  @font-face { font-family: "Display"; src: url("OG_DIR/BowlbyOne-Regular.ttf"); }
+
+  :root {
+    --ink: #0a0a0a; --paper: #f2f0ea; --grey-1: #1a1a1a; --grey-2: #2b2b2b; --grey-3: #8a8a85; --grey-4: #c9c7c0;
+    --lime: #b6f01e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 1000px; overflow: hidden; background: var(--ink); }
+  body {
+    position: relative; font-family: "Plex", "DejaVu Sans Mono", monospace; color: var(--paper);
+    background-image: radial-gradient(rgba(242,240,234,.09) 1.2px, transparent 1.3px);
+    background-size: 9px 9px;
+  }
+
+  /* Decoration (never carries information) */
+  .strip { position: absolute; left: -200px; width: 2100px; height: 150px; background: var(--lime);
+           transform: rotate(-9deg); box-shadow: 0 0 0 7px var(--paper);
+           clip-path: polygon(0 12%, 6% 0, 14% 9%, 23% 2%, 35% 10%, 47% 0, 58% 8%, 71% 1%, 83% 11%, 92% 3%, 100% 8%, 100% 88%, 93% 100%, 81% 91%, 69% 99%, 55% 90%, 42% 100%, 30% 92%, 17% 100%, 7% 90%, 0 97%); }
+  .strip--a { top: 140px; }
+  .strip--b { top: 800px; height: 90px; opacity: .9; }
+  .giant { position: absolute; font-family: "Display", sans-serif; line-height: .86; letter-spacing: -1px;
+           text-transform: uppercase; transform: rotate(-9deg); white-space: nowrap; }
+  .giant--1 { top: 52px; left: 60px; font-size: 138px; color: var(--paper); text-shadow: 9px 9px 0 var(--lime); }
+  .giant--2 { top: 862px; left: 880px; font-size: 112px; color: transparent; -webkit-text-stroke: 3px var(--paper); }
+
+  /* The terminal window, in the site's .win style */
+  .win { position: absolute; left: 230px; top: 200px; width: 1140px; height: 628px;
+         background: var(--grey-4); border: 3px solid var(--ink); box-shadow: 12px 12px 0 var(--lime); }
+  .win__bar { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+              background: var(--grey-2); color: var(--paper); font-family: "Pixel", monospace; font-size: 19px; letter-spacing: 1px; }
+  .win__btns { display: flex; gap: 8px; }
+  .win__btns i { width: 22px; height: 22px; background: var(--grey-4); border: 2px solid var(--ink); display: block; }
+  .term { position: absolute; inset: 46px 0 0 0; background: var(--grey-1); padding: 22px 32px; font-size: 21px; line-height: 1.5;
+          white-space: pre; overflow: hidden; }
+  .dim { color: var(--grey-3); }
+  .acc { color: var(--lime); }
+  .b { font-weight: 700; }
+  .label { display: inline-block; width: 170px; color: var(--lime); font-weight: 500; }
+  .cursor { display: inline-block; width: 12px; height: 24px; background: var(--lime); vertical-align: -4px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .line { min-height: 31.5px; }
+  .cmd { display: inline-block; width: 400px; }
+</style>
+</head>
+<body>
+  <div class="strip strip--a" aria-hidden="true"></div>
+  <div class="strip strip--b" aria-hidden="true"></div>
+  <div class="giant giant--1" aria-hidden="true">Pick up</div>
+  <div class="giant giant--2" aria-hidden="true">left off</div>
+
+  <section class="win" aria-label="Terminal">
+    <div class="win__bar"><span>claude — ~/code/recipe-box</span><span class="win__btns"><i></i><i></i></span></div>
+    <div class="term" id="term"></div>
+  </section>
+
+<script>
+// The scene. Each step: [delay before it in ms, kind, text]. "type" types the text
+// character by character after a prompt; "out" prints a whole line.
+// recipe-box is a fictional demo project; the steps follow AGENTS.md §2 of the kit.
+const steps = [
+  [400,  "type", "pick up where we left off"],
+  [700,  "out",  ""],
+  [250,  "out",  '<span class="dim">  read</span>  PROJECT_STATUS.md'],
+  [300,  "out",  '<span class="dim">  read</span>  context/SESSION-HANDOFF.md'],
+  [300,  "out",  '<span class="dim">  read</span>  context/working-rules.md · docs/tracker.md · docs/decision-register.md'],
+  [400,  "out",  '<span class="dim">  run </span>  <span class="cmd">git fetch && git status</span><span class="dim">main, 0 behind origin</span>'],
+  [450,  "out",  '<span class="dim">  run </span>  <span class="cmd">gh pr list</span><span class="dim">1 open, CI green</span>'],
+  [800,  "out",  ""],
+  [200,  "out",  '<span class="label">Where we are</span>Phase 1. T-012 CSV import is in PR #14, CI green.'],
+  [220,  "out",  '<span class="label">In flight</span>PR #14, waiting for your review.'],
+  [220,  "out",  '<span class="label">Needs you</span>Merge #14 (5-step checklist in the PR).'],
+  [220,  "out",  '<span class="label"></span>D-002 hosting: I recommend B, the free tier.'],
+  [220,  "out",  '<span class="label">Next</span>T-018 shopping-list export. Slice plan approved.'],
+  [500,  "out",  ""],
+  [200,  "out",  '<span class="b">Start T-018?</span>'],
+];
+
+const term = document.getElementById("term");
+const prompt = '<span class="acc b">&gt;</span> ';
+const header = '<div class="line"><span class="dim">~/code/recipe-box $</span> claude</div><div class="line"></div>';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function line(html) { const d = document.createElement("div"); d.className = "line"; d.innerHTML = html; term.appendChild(d); return d; }
+function cursorAtEnd() { term.querySelectorAll(".cursor").forEach((c) => c.remove()); const c = document.createElement("span"); c.className = "cursor"; term.lastElementChild.appendChild(c); }
+
+function renderFinal() {
+  term.innerHTML = header;
+  for (const [, kind, text] of steps) line(kind === "type" ? prompt + text : text);
+  cursorAtEnd();
+}
+
+async function play() {
+  term.innerHTML = header;
+  line(prompt); cursorAtEnd();
+  await sleep(900);
+  for (const [delay, kind, text] of steps) {
+    await sleep(delay);
+    if (kind === "type") {
+      const el = term.lastElementChild;
+      for (const ch of text) { el.querySelector(".cursor")?.remove(); el.insertAdjacentText("beforeend", ch); cursorAtEnd(); await sleep(55 + Math.random() * 45); }
+    } else { line(text); cursorAtEnd(); }
+  }
+  await sleep(2500);
+  document.body.dataset.done = "1";
+}
+
+if (new URLSearchParams(location.search).has("final")) { renderFinal(); document.body.dataset.done = "1"; }
+else { play(); }
+</script>
+</body>
+</html>
