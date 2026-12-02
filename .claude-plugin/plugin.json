@@ -1,6 +1,6 @@
 {
   "name": "project-kit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A project system for working with an AI assistant across many sessions and many projects: handoff, decision register, tracker, handover docs and a cross-project registry. Any tech stack.",
   "author": {
     "name": "TLaw763",
