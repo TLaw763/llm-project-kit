@@ -1,5 +1,7 @@
 # LLM project kit
 
+![A session told "pick up where we left off" reads the project's status, handoff, rules, tracker and decisions, checks git and open PRs, then reports where things stand, what needs the owner and the next step.](media/cover.png)
+
 A Claude Code plugin that gives every project the same system for long-running work with an AI assistant, across many sessions and many projects, in any tech stack.
 
 The goal is that every session can start with one short sentence:
@@ -104,6 +106,7 @@ Copy `skills/new-project/template/` into your project (rename `gitignore` to `.g
 skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/
 skills/projects/           SKILL.md
 tests/smoke.sh             scaffolds a project and checks it (CI runs it)
+media/                     README cover and the script that records it
 ```
 
 ## Licence
