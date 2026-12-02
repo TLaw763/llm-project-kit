@@ -1,8 +1,9 @@
 name: CI
 
-# Runs on pull requests to main only, to save Actions minutes on private repos.
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -10,34 +11,9 @@ permissions:
   contents: read
 
 jobs:
-  context:
-    name: Context files check
-    runs-on: ubuntu-latest   # Linux minutes count 1x
+  smoke:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: bash scripts/check-context.sh
-
-  # Build job: enable once the add-on skeleton exists (T-005, depends on D-003 / D-005).
-  # macOS runners use free minutes at 10x. A few builds a month is fine; every push isn't.
-  # Check Settings -> Billing.
-  # The Graphisoft CMake template documents how it fetches the API DevKit; follow
-  # its README for the exact configure arguments for your Archicad version.
-  #
-  # build-macos:
-  #   name: Build (macOS)
-  #   runs-on: macos-latest   # Apple Silicon runner; it can compile universal (arm64 + x86_64) too.
-  #                           # Pin an Xcode with maxim-lobanov/setup-xcode if the DevKit needs one.
-  #   needs: context
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #       with:
-  #         submodules: recursive
-  #     - uses: actions/setup-python@v5
-  #       with:
-  #         python-version: "3.12"
-  #     - name: Configure
-  #       run: cmake -S . -B build -G Xcode   # add the template's DevKit / AC version options here
-  #     - name: Build
-  #       run: cmake --build build --config Release
-  #     - name: Unit tests
-  #       run: ctest --test-dir build -C Release --output-on-failure
+      - run: bash tests/smoke.sh
+      - run: shellcheck -S warning skills/new-project/*.sh skills/new-project/template/scripts/*.sh skills/new-project/template/.claude/hooks/*.sh tests/*.sh
