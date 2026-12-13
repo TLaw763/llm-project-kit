@@ -20,6 +20,10 @@ The registry script is in the sibling `new-project` skill: `<this skill's base d
    - **Recommendation:** which project to work on next, and why (one line).
 4. Don't change any project from here. To work on one, the owner opens a session in its folder (or you `cd` there when they say go) and runs "pick up where we left off".
 
+## Dashboard ("show me the dashboard", "open the overview")
+
+`bash <this skill's base directory>/../../dashboard/dashboard.sh serve` builds and serves a read-only page with one card per registered project, on `http://127.0.0.1:8765`. Run it in the background and give the owner the URL. Stop it when they're done.
+
 ## Register, find, remove
 
 - **Register** an existing kit project: `bash <registry.sh> add "<name>" "<folder>" "<repo URL or ->" "<what it is>"`. If the folder isn't on the kit yet, use the `new-project` skill instead (adopt mode).

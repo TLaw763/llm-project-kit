@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b1f24;--muted:#5d6670;--line:#e2e5ea;--accent:#2457c5;--ok:#1d7a46;--warn:#a35a00;--bad:#b3261e;--chip:#eef1f5;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--panel:#191d22;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a3038;--accent:#7aa2ff;--ok:#5fcf8f;--warn:#f0b35a;--bad:#ff8a80;--chip:#232931}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--accent)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+header h1{margin:0;font-size:20px}
+header .meta{color:var(--muted);font-size:13px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:inherit;text-decoration:none;min-height:190px}
+.card:hover,.card:focus-visible{border-color:var(--accent);outline:none}
+.card h2{margin:0;font-size:16px}
+.card .what{color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .next{font-size:13px}
+.card .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--chip);font-size:12px;white-space:nowrap}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.dim{color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--chip);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--ok)}
+.back{display:inline-block;margin-bottom:12px}
+.ptitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.ptitle h2{margin:0;font-size:24px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:16px 0}
+.tabs a{padding:8px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+.docs{display:grid;grid-template-columns:260px 1fr;gap:14px}
+.docs nav{max-height:75vh;overflow:auto;font-size:13px}
+.docs nav a{display:block;padding:3px 6px;border-radius:6px;text-decoration:none;color:var(--ink);word-break:break-all}
+.docs nav a[aria-current="page"]{background:var(--chip)}
+.md{overflow-wrap:anywhere}.md pre{background:var(--chip);padding:10px;border-radius:8px;overflow:auto}
+.md code{background:var(--chip);padding:1px 4px;border-radius:4px;font-size:.92em}
+.md pre code{background:none;padding:0}.md blockquote{margin:0;padding-left:12px;border-left:3px solid var(--line);color:var(--muted)}
+.empty{color:var(--muted)}
+@media (max-width:760px){.docs{grid-template-columns:1fr}.docs nav{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">Projects</h1><div class="meta" id="built"></div></div>
+  <div class="controls" id="controls">
+    <input id="q" type="search" placeholder="Filter projects" aria-label="Filter projects">
+    <select id="show" aria-label="Show">
+      <option value="kit">On the kit</option>
+      <option value="all">All projects</option>
+      <option value="owner">Waiting on me</option>
+    </select>
+  </div>
+</header>
+<main id="app"><p class="empty">Loading…</p></main>
+<script>
+"use strict";
+let DATA = null;
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^(https?:|#|\.{0,2}\/|[\w.-]+(\/|\.md|$))/i.test(u) && !/^\s*javascript:/i.test(u) ? u : "#";
+
+// Minimal, escaping Markdown renderer: headings, lists, tables, code, quotes, links, emphasis.
+function inline(s, ctx) {
+  const codes = [];
+  s = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, t, u) => {
+    u = u.replace(/&amp;/g, "&");
+    if (ctx && /\.md(#.*)?$/i.test(u) && !/^https?:/i.test(u)) {
+      const target = resolvePath(ctx.dir, u.replace(/#.*$/, ""));
+      if (ctx.docs.includes(target)) return `<a href="#/p/${encodeURIComponent(ctx.id)}/docs/${encodeURIComponent(target)}">${t}</a>`;
+    }
+    const href = /^https?:/i.test(u) ? u : (ctx && ctx.repo && !u.startsWith("#") ? `${ctx.repo}/blob/HEAD/${resolvePath(ctx.dir, u)}` : safeUrl(u));
+    return `<a href="${esc(href)}" rel="noopener" target="${/^https?:/i.test(href) ? "_blank" : "_self"}">${t}</a>`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])_([^_]+)_(?=[\s).,;:]|$)/g, "$1<em>$2</em>").replace(/(^|[\s(])\*([^*]+)\*(?=[\s).,;:]|$)/g, "$1<em>$2</em>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+function resolvePath(dir, rel) {
+  const parts = (dir ? dir.split("/") : []).concat(rel.split("/"));
+  const out = [];
+  for (const p of parts) { if (p === "..") out.pop(); else if (p && p !== ".") out.push(p); }
+  return out.join("/");
+}
+function md(src, ctx) {
+  const lines = String(src || "").replace(/<!--[\s\S]*?-->/g, "").split("\n");
+  let html = "", i = 0;
+  const cellsOf = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) { let j = i + 1, b = []; while (j < lines.length && !/^```/.test(lines[j])) b.push(lines[j++]); html += `<pre><code>${esc(b.join("\n"))}</code></pre>`; i = j + 1; continue; }
+    let m = l.match(/^(#{1,6})\s+(.*)/);
+    if (m) { const n = Math.min(m[1].length + 1, 6); html += `<h${n}>${inline(m[2], ctx)}</h${n}>`; i++; continue; }
+    if (/^\s*\|/.test(l) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      const head = cellsOf(l); let j = i + 2, rows = [];
+      while (j < lines.length && /^\s*\|/.test(lines[j])) rows.push(cellsOf(lines[j++]));
+      html += `<div class="tablewrap"><table><thead><tr>${head.map(h => `<th>${inline(h, ctx)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c, ctx)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      i = j; continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ordered = /^\s*\d+\./.test(l); let j = i, li = [];
+      while (j < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[j]) || (/^\s{2,}\S/.test(lines[j]) && li.length))) {
+        if (/^\s*([-*]|\d+\.)\s+/.test(lines[j])) li.push(lines[j].replace(/^\s*([-*]|\d+\.)\s+/, "")); else li[li.length - 1] += " " + lines[j].trim();
+        j++;
+      }
+      html += `<${ordered ? "ol" : "ul"}>${li.map(x => `<li>${inline(x, ctx)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`; i = j; continue;
+    }
+    if (/^>\s?/.test(l)) { let j = i, q = []; while (j < lines.length && /^>\s?/.test(lines[j])) q.push(lines[j++].replace(/^>\s?/, "")); html += `<blockquote>${md(q.join("\n"), ctx)}</blockquote>`; i = j; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { html += "<hr>"; i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    let j = i, p = [];
+    while (j < lines.length && lines[j].trim() && !/^(#{1,6}\s|```|>|\s*\||\s*([-*]|\d+\.)\s)/.test(lines[j])) p.push(lines[j++]);
+    if (!p.length) { p.push(l); j = i + 1; }
+    html += `<p>${inline(p.join(" "), ctx)}</p>`; i = j;
+  }
+  return html;
+}
+
+const statusClass = s => /done|complete/.test(s) ? "ok" : /block|owner/.test(s) ? "warn" : /progress|review/.test(s) ? "" : "dim";
+const plain = s => String(s || "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
+function progress(p) {
+  const c = p.counts; if (!c || !(c.active + c.done)) return "";
+  const pct = Math.round(100 * c.done / (c.active + c.done));
+  return `<div class="bar" title="${c.done} of ${c.active + c.done} items done"><span style="width:${pct}%"></span></div>`;
+}
+function ago(date) {
+  if (!date) return "";
+  const d = Math.round((Date.now() - new Date(date).getTime()) / 864e5);
+  return isNaN(d) ? date : d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
+}
+
+function overview() {
+  const q = document.getElementById("q").value.toLowerCase();
+  const show = document.getElementById("show").value;
+  let list = DATA.projects.filter(p => !q || (p.name + " " + p.what).toLowerCase().includes(q));
+  if (show === "kit") list = list.filter(p => p.kit);
+  if (show === "owner") list = list.filter(p => (p.waiting || []).length || (p.counts && p.counts.owner));
+  list.sort((a, b) => (b.kit - a.kit) || String(b.git?.lastCommitDate || "").localeCompare(String(a.git?.lastCommitDate || "")));
+  if (!list.length) { app.innerHTML = `<p class="empty">No projects match. ${show === "kit" ? "Try “All projects”." : ""}</p>`; return; }
+  app.innerHTML = `<div class="grid">${list.map(p => {
+    const phase = p.facts && (p.facts.Phase || p.facts.Status);
+    const next = (p.nextUp || p.firstThing || [])[0];
+    const g = p.git || {};
+    const chips = [
+      p.kit ? "" : `<span class="chip dim">not on the kit</span>`,
+      (p.waiting || []).length ? `<span class="chip warn">${p.waiting.length} waiting on you</span>` : "",
+      p.counts ? `<span class="chip">${p.counts.active} open · ${p.counts.done} done</span>` : "",
+      g.uncommitted ? `<span class="chip warn">${g.uncommitted} uncommitted</span>` : "",
+      g.behind ? `<span class="chip warn">${g.behind} behind</span>` : "",
+      g.ahead ? `<span class="chip warn">${g.ahead} unpushed</span>` : "",
+      p.exists === false ? `<span class="chip bad">folder missing</span>` : "",
+      g.lastCommitDate ? `<span>last commit ${esc(ago(g.lastCommitDate))}</span>` : ""
+    ].join("");
+    return `<a class="card" href="#/p/${encodeURIComponent(p.id)}">
+      <h2>${esc(p.name)}</h2>
+      <div class="what">${esc(plain(p.facts?.Project || p.what))}</div>
+      ${phase ? `<div class="next"><strong>Phase:</strong> ${esc(plain(phase))}</div>` : ""}
+      ${next ? `<div class="next"><strong>Next:</strong> ${esc(plain(next)).slice(0, 160)}</div>` : ""}
+      ${progress(p)}
+      <div class="foot">${chips}</div></a>`;
+  }).join("")}</div>`;
+}
+
+function list(arr, ctx) { return arr && arr.length ? `<ul>${arr.map(x => `<li>${inline(x, ctx)}</li>`).join("")}</ul>` : `<p class="empty">None.</p>`; }
+function tableOf(rows, cols, ctx) {
+  if (!rows || !rows.length) return `<p class="empty">None.</p>`;
+  cols = cols || Object.keys(rows[0]);
+  return `<div class="tablewrap"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => {
+    const v = r[c] ?? ""; return /^status$/i.test(c) ? `<td><span class="chip ${statusClass(plain(v).toLowerCase())}">${esc(plain(v))}</span></td>` : `<td>${inline(v, ctx)}</td>`;
+  }).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+async function fetchDoc(p, rel) {
+  const r = await fetch(`files/${encodeURIComponent(p.id)}/${rel.split("/").map(encodeURIComponent).join("/")}`, {cache: "no-cache"});
+  return r.ok ? r.text() : `_Couldn't load ${rel}._`;
+}
+
+async function project(id, tab, docPath) {
+  const p = DATA.projects.find(x => x.id === id);
+  if (!p) { app.innerHTML = `<p class="empty">Unknown project. <a href="#/">Back</a></p>`; return; }
+  const ctx = {id: p.id, docs: p.docs || [], repo: p.repo, dir: ""};
+  const tabs = [["overview", "Overview"], ["tracker", "Tracker"], ["roadmap", "Roadmap"], ["decisions", "Decisions"], ["docs", "Docs"]];
+  const g = p.git || {};
+  let body = "";
+  if (tab === "overview") {
+    const facts = Object.entries(p.facts || {});
+    body = `<div class="cols">
+      <div class="panel"><h3>At a glance</h3>${facts.length ? `<table>${facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${inline(v, ctx)}</td></tr>`).join("")}</table>` : `<p>${esc(p.what)}</p><p class="empty">No PROJECT_STATUS.md yet.</p>`}
+        ${p.lastUpdated ? `<p class="empty">Status updated ${esc(p.lastUpdated)}</p>` : ""}</div>
+      <div class="panel"><h3>Waiting on the owner</h3>${list(p.waiting, ctx)}<h3>Next up</h3>${list(p.nextUp, ctx)}</div>
+      <div class="panel"><h3>First thing next session</h3>${list(p.firstThing, ctx)}<h3>In flight</h3>${list(p.inFlight, ctx)}</div>
+      <div class="panel"><h3>Repository</h3><table>
+        ${p.repo ? `<tr><th>Repo</th><td><a href="${esc(p.repo)}" target="_blank" rel="noopener">${esc(p.repo.replace(/^https?:\/\//, ""))}</a></td></tr>` : ""}
+        ${g.branch ? `<tr><th>Branch</th><td>${esc(g.branch)}</td></tr>` : ""}
+        ${g.lastCommit ? `<tr><th>Last commit</th><td>${esc(g.lastCommitDate)} <code>${esc(g.lastCommit)}</code> ${esc(g.lastSubject)}</td></tr>` : ""}
+        ${g.uncommitted != null ? `<tr><th>Uncommitted</th><td>${g.uncommitted}</td></tr>` : ""}
+        ${p.path ? `<tr><th>Folder</th><td><code>${esc(p.path)}</code></td></tr>` : ""}
+      </table><h3>Known risks</h3>${list(p.risks, ctx)}</div></div>`;
+  } else if (tab === "tracker") {
+    const t = p.tracker;
+    body = t ? `<div class="panel"><h3>Open (${t.active.length})</h3>${tableOf(t.active, null, ctx)}</div>
+      ${t.ideas.length ? `<div class="panel"><h3>Ideas</h3>${tableOf(t.ideas, null, ctx)}</div>` : ""}
+      <div class="panel"><h3>Done (${t.done.length})</h3>${tableOf(t.done, null, ctx)}</div>` : `<p class="empty">No docs/tracker.md in this project.</p>`;
+  } else if (tab === "roadmap") {
+    body = p.roadmap ? `<div class="panel md">${md(await fetchDoc(p, p.roadmap), {...ctx, dir: "docs"})}</div>` : `<p class="empty">No docs/roadmap.md in this project.</p>`;
+  } else if (tab === "decisions") {
+    const cols = p.decisions && p.decisions.length ? Object.keys(p.decisions[0]).filter(c => !/^(ADR|Revisit)/i.test(c)) : null;
+    body = `<div class="panel">${tableOf(p.decisions, cols, ctx)}</div>`;
+  } else if (tab === "docs") {
+    const docs = p.docs || [];
+    const cur = docPath && docs.includes(docPath) ? docPath : (docs.includes("README.md") ? "README.md" : docs[0]);
+    const content = cur ? md(await fetchDoc(p, cur), {...ctx, dir: cur.split("/").slice(0, -1).join("/")}) : `<p class="empty">No Markdown docs.</p>`;
+    body = `<div class="docs"><nav class="panel" aria-label="Documents">${docs.map(d => `<a href="#/p/${encodeURIComponent(p.id)}/docs/${encodeURIComponent(d)}" ${d === cur ? 'aria-current="page"' : ""}>${esc(d)}</a>`).join("")}</nav><article class="panel md">${content}</article></div>`;
+  }
+  app.innerHTML = `<a class="back" href="#/">← All projects</a>
+    <div class="ptitle"><h2>${esc(p.name)}</h2>${p.kit ? "" : `<span class="chip dim">not on the kit</span>`}</div>
+    <p class="empty">${esc(plain(p.facts?.Project || p.what))}</p>
+    <nav class="tabs">${tabs.map(([k, n]) => `<a href="#/p/${encodeURIComponent(p.id)}/${k}" ${k === tab ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>${body}`;
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  const m = h.match(/^p\/([^/]+)(?:\/([a-z]+)(?:\/(.+))?)?/);
+  document.getElementById("controls").hidden = !!m;
+  if (m) project(m[1], m[2] || "overview", m[3]); else overview();
+}
+async function init() {
+  const r = await fetch("data/projects.json", {cache: "no-cache"});
+  DATA = await r.json();
+  document.title = DATA.title;
+  document.getElementById("title").textContent = DATA.title;
+  document.getElementById("built").textContent = `Built ${DATA.built.replace("T", " ")} · ${DATA.projects.length} projects`;
+  const saved = localStorage.getItem("pk-show"); if (saved) document.getElementById("show").value = saved;
+  document.getElementById("q").addEventListener("input", overview);
+  document.getElementById("show").addEventListener("change", e => { localStorage.setItem("pk-show", e.target.value); overview(); });
+  addEventListener("hashchange", route);
+  route();
+}
+init().catch(e => { app.innerHTML = `<p class="empty">Couldn't load data/projects.json (${esc(e.message)}).</p>`; });
+</script>
+</body>
+</html>

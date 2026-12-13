@@ -86,4 +86,19 @@ grep -q 'skip: only 1 prompts' "$tmp/lessons/reflect.log"
 bash "$root/improver/improver.sh" disable >/dev/null
 bash "$root/improver/improver.sh" status | grep -q 'off'
 
+# Dashboard: builds from a registry, parses the kit files, and copies docs.
+printf '# Registry\n\n| Project | Path | Repo | What it is | Added |\n|---|---|---|---|---|\n| Demo | `%s` | - | A demo | 2026-01-01 |\n| Gone | `%s/missing` | - | Not here | 2026-01-01 |\n' "$tmp/p" "$tmp" > "$tmp/reg.md"
+printf '| T-001 | Demo task | feat | P1 | todo | Owner | | |\n' >> "$tmp/p/docs/tracker.md"
+python3 "$root/dashboard/build.py" --registry "$tmp/reg.md" --out "$tmp/dash" >/dev/null
+python3 - "$tmp/dash/data/projects.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+demo, gone = d["projects"]
+assert demo["kit"] and demo["exists"], demo
+assert any(r.get("ID") == "T-001" for r in demo["tracker"]["active"]), demo["tracker"]
+assert "PROJECT_STATUS.md" in demo["docs"] and "Project" in demo["facts"], demo
+assert gone["exists"] is False
+PY
+[ -f "$tmp/dash/index.html" ] && [ -f "$tmp/dash/files/demo/PROJECT_STATUS.md" ]
+
 echo "smoke: all good"
