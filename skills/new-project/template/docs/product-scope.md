@@ -20,5 +20,8 @@ _How we know it works and is worth it. Concrete: time saved, errors avoided, num
 ## Constraints
 _Budget (free tiers?), deadline, licensing, client rules, platforms that must be supported._
 
+## What exists already
+_Code, designs, notes and older projects this builds on, with paths or links. For each older project: **feature reference only** (new code is written from scratch) or **code source** (code may be reused). Recorded as a decision._
+
 ## Open questions
 _Move each one to the decision register once it's a real choice._

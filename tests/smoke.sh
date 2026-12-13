@@ -37,4 +37,53 @@ grep -q 'Bootstrap' <<<"$out"
 
 # No stack-specific leftovers in the template.
 ! grep -rniE 'archicad|graphisoft' "$kit/template" || { echo "stack-specific text in template"; exit 1; }
+
+# Project lessons file is scaffolded and required.
+grep -q 'Project lessons' "$tmp/p/context/lessons.md"
+grep -q 'context/lessons.md' "$tmp/p/scripts/check-context.sh"
+
+# Plugin hooks: valid JSON; outside a kit project the start hook offers new-project, inside it stays quiet.
+python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$root/hooks/hooks.json"
+export PROJECT_KIT_LESSONS_DIR="$tmp/lessons"
+mkdir "$tmp/plain"
+out="$(printf '{"cwd":"%s"}' "$tmp/plain" | bash "$root/hooks/session-start.sh")"
+grep -q 'project-kit:new-project' <<<"$out"
+out="$(printf '{"cwd":"%s"}' "$tmp/p" | bash "$root/hooks/session-start.sh")"
+[ -z "$out" ] || { echo "start hook should be quiet inside a kit project"; exit 1; }
+
+# Improver: off by default, so the end hook does nothing.
+bash "$root/improver/improver.sh" status | grep -q 'off'
+printf '{}' | bash "$root/hooks/session-end.sh"
+[ ! -e "$tmp/lessons" ]
+
+# Improver on: the reflector updates global lessons (committed) and the project's lessons (not committed).
+bash "$root/improver/improver.sh" enable >/dev/null
+bash "$root/improver/improver.sh" status | grep -q 'on'
+mkdir "$tmp/bin"
+cat > "$tmp/bin/claude" <<'FAKE'
+#!/usr/bin/env bash
+cat >/dev/null
+printf '<<<LESSONS\n# Lessons learned\n- Global lesson. (evidence: test; seen 1×; last 2026-01-01)\nLESSONS>>>\n<<<PROJECT\n# Project lessons\n- Project lesson. (evidence: test; seen 1×; last 2026-01-01)\nPROJECT>>>\n'
+FAKE
+chmod +x "$tmp/bin/claude"
+for i in 1 2 3; do printf '{"type":"user","message":{"content":"prompt %s"}}\n' "$i"; done > "$tmp/t.jsonl"
+PATH="$tmp/bin:$PATH" bash "$root/improver/reflect-worker.sh" "$tmp/t.jsonl" s1 "$tmp/p"
+grep -q 'Global lesson' "$tmp/lessons/LESSONS.md"
+[ "$(git -C "$tmp/lessons" log --oneline | wc -l)" -eq 2 ]
+grep -q 'Project lesson' "$tmp/p/context/lessons.md"
+git -C "$tmp/p" status --short | grep -q 'context/lessons.md'
+
+# With lessons recorded, the start hook prints them (inside a kit project too).
+out="$(printf '{"cwd":"%s"}' "$tmp/p" | bash "$root/hooks/session-start.sh")"
+grep -q 'Global lesson' <<<"$out"
+out="$(CLAUDE_PROJECT_DIR="$tmp/p" bash "$tmp/p/.claude/hooks/session-start.sh")"
+grep -q 'Project lesson' <<<"$out"
+
+# Short sessions are skipped; disable stops everything.
+printf '{"type":"user","message":{"content":"one"}}\n' > "$tmp/short.jsonl"
+PATH="$tmp/bin:$PATH" bash "$root/improver/reflect-worker.sh" "$tmp/short.jsonl" s2 "$tmp/p"
+grep -q 'skip: only 1 prompts' "$tmp/lessons/reflect.log"
+bash "$root/improver/improver.sh" disable >/dev/null
+bash "$root/improver/improver.sh" status | grep -q 'off'
+
 echo "smoke: all good"

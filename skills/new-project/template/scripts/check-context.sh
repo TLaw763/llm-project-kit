@@ -10,7 +10,7 @@ ok()  { echo "ok:   $*"; }
 
 required=(
   AGENTS.md CLAUDE.md PROJECT_STATUS.md
-  context/SESSION-HANDOFF.md context/working-rules.md context/environment.md context/gotchas.md
+  context/SESSION-HANDOFF.md context/working-rules.md context/environment.md context/gotchas.md context/lessons.md
   docs/decision-register.md docs/tracker.md docs/product-scope.md docs/architecture.md docs/roadmap.md
   docs/handover/README.md
 )
