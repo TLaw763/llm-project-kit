@@ -2,3 +2,8 @@
 *.log
 .claude/settings.local.json
 media/cover/out/
+
+# assistant: secrets and personal Claude Code settings
+.env
+.env.*
+!.env.example
