@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Set up the project system (AGENTS.md, status, session handoff, decision register, tracker, handover docs) in a new or existing project, register it so every session knows it exists, and run the bootstrap interview. Use when the user starts a new project, says "set up the project kit", "add the project system to this repo", "bootstrap this project", or wants an existing repo managed across sessions the same way. Works for any tech stack.
+description: Project inception. Sets up the project system (AGENTS.md, status, session handoff, decision register, tracker, lessons, handover docs) in a new or existing project, registers it, and leads the bootstrap (interview, decisions, plan, first handoff). Use as soon as planning starts for a new project, including when the user wants to build, start or create a new app, site, tool, service or platform, to combine or rebuild existing projects into a new one ("take X and Y and make a new platform"), or says "set up the project kit", "bootstrap this project", or wants an existing repo managed across sessions. Offer it first with one yes/no question unless the user asked for it by name. Any tech stack.
 ---
 
 # New project (or adopt an existing one)
@@ -13,6 +13,17 @@ This skill's base directory holds:
 - `registry.sh`: the cross-project registry (`add`, `list`, `status`, `path`).
 
 Keep the owner informed with one-line progress notes. Commit after each step so an interrupted session can resume from git.
+
+## 0. Offer, then lead
+
+If this skill started because a conversation turned into planning a new project (the owner didn't ask for the kit by name), offer it once in one yes/no question, for example:
+
+> "This is turning into a new project. Want me to set it up with the project kit now, so the plan, decisions and tracker live in the repo from the start? It takes a few minutes, and we carry on planning inside it."
+
+- **No:** carry on without it and don't offer again this session.
+- **Yes**, or the owner asked by name: take the lead through the steps below. Then:
+  - **Carry over what was already discussed.** Ideas, constraints and choices from earlier in the conversation go into `docs/product-scope.md`, the decision register (owner's words and today's date) and `inbox/` notes. Don't ask again what the owner already said.
+  - **Reference projects.** If the new project draws on existing repos (combining, rebuilding or replacing them), list them in `docs/product-scope.md` under "What exists already" with their paths, and ask once whether they are a **feature reference only** (write new code; don't copy it) or a **code source**. Record the answer as a decision. Read them; don't change them.
 
 ## 1. Work out the mode, folder and name
 
@@ -63,7 +74,17 @@ Ask whether to run it now (about an hour; it can stop and resume from git) or la
 
 Run it by following the project's own `docs/process/bootstrap.md` (scaffolded in step 2), so the project doesn't depend on this plugin. For **adopt**, its "existing codebase" note applies at every step: read the code, docs, history and backlog first, draft from them, and ask only to confirm or correct.
 
-## 6. Check it worked
+## 6. Lessons improver (optional, once per machine)
+
+The project has `context/lessons.md`, which the assistant reads at the start of each session. The plugin's improver can keep it, and a global lessons library, up to date by itself: after each session with at least 3 prompts, a background `claude -p` call (Sonnet, on the owner's own sign-in) reviews the session and records evidence-backed lessons. Global lessons are fed into every session; project lessons go into that project's `context/lessons.md` and are committed at wrap-up.
+
+Check `bash "<this skill's base directory>/../../improver/improver.sh" status`. If it's off, ask once:
+
+> "Turn on the lessons improver? After each session, it uses one background Claude call to learn from corrections and failures, then feeds the lessons into later sessions. You can turn it off any time."
+
+On yes, run it with `enable`. On no, leave it; the assistant still adds lessons to `context/lessons.md` by hand at wrap-up.
+
+## 7. Check it worked
 
 The last section of `docs/process/bootstrap.md` covers this: a fresh session told only "pick up where we left off" should report the phase, last thing done, what's in flight, what needs the owner and the next step.
 
@@ -71,5 +92,6 @@ The last section of `docs/process/bootstrap.md` covers this: a fresh session tol
 
 - Never overwrite an existing file without the owner's OK. `scaffold.sh` already refuses to.
 - Never read or print secrets (`.env*`, keys). If the project needs one, record *where* it lives in `context/environment.md`, never its value.
-- Anything outside the project folder needs a yes first: creating a GitHub repo, editing `~/.claude/CLAUDE.md`, or installing software. The one exception is the registry row, which is this skill's job.
+- Anything outside the project folder needs a yes first: creating a GitHub repo, editing `~/.claude/CLAUDE.md`, turning on the improver, or installing software. The one exception is the registry row, which is this skill's job.
+- Reference projects are read-only. Never edit, move or archive them as part of the inception.
 - Use absolute dates (`2026-12-02`), and give the owner copy-pasteable commands, one short line each.

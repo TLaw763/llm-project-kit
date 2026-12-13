@@ -20,6 +20,12 @@ if [ -f context/SESSION-HANDOFF.md ]; then
   echo
 fi
 
+if grep -q '^- ' context/lessons.md 2>/dev/null; then
+  echo "--- context/lessons.md (how to work on this project) ---"
+  grep '^- ' context/lessons.md | head -n 25
+  echo
+fi
+
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "--- git ---"
   echo "branch: $(git branch --show-current 2>/dev/null)"

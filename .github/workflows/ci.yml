@@ -16,4 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash tests/smoke.sh
-      - run: shellcheck -S warning skills/new-project/*.sh skills/new-project/template/scripts/*.sh skills/new-project/template/.claude/hooks/*.sh tests/*.sh
+      - run: shellcheck -S warning skills/new-project/*.sh skills/new-project/template/scripts/*.sh skills/new-project/template/.claude/hooks/*.sh tests/*.sh hooks/*.sh improver/*.sh

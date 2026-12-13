@@ -4,6 +4,8 @@ Turns a freshly installed kit into **this** project. About an hour; it can stop 
 
 **For an existing codebase**, read before you ask at every step: the README, existing docs, `git log --oneline -30`, open issues and PRs, the package or build files. Draft from what you find and ask the owner only to confirm or correct.
 
+**If planning already started before the kit was installed** (an earlier conversation, a plan document, notes), draft every step from that first and ask only to confirm, fill gaps or correct. Don't make the owner say it twice.
+
 Write results into the files as you go. Commit after each step with `docs: bootstrap step N: …`. If the session was interrupted, check the handoff and `git log` to see which steps are done, and continue from there.
 
 ## Step 1: Machine check
@@ -18,7 +20,7 @@ Ask a few at a time and write the answers into `docs/product-scope.md` in the ow
 5. What must it **not** do (non-goals)? What's tempting but out of scope?
 6. How will you know it's working and worth it?
 7. Constraints: deadline, budget (free tiers only?), hosting, licensing, client rules?
-8. What exists already: code, designs, notes? (Check `inbox/`.)
+8. What exists already: code, designs, notes, older projects this builds on? (Check `inbox/`.) For each older project: is it a **feature reference only** (write new code) or a **code source**? Record that as a decision.
 
 Push vague answers until they're testable: "make budgeting easier" becomes "see what's left to spend this month in one screen, with no charts".
 

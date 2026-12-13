@@ -16,6 +16,7 @@ This file is the canonical instruction set. `CLAUDE.md` imports it. If any other
 | Standing rules from the owner | `context/working-rules.md` | tool-private memory only |
 | Machine facts (paths, versions, accounts; **no secrets**) | `context/environment.md` | |
 | Traps hit once (build quirks, API surprises) | `context/gotchas.md` | |
+| Lessons on how to work on this project (observed, with evidence) | `context/lessons.md` | |
 | Decisions: options, choice, why, consequences | `docs/decision-register.md` (+ `docs/adrs/` for big ones) | handoff, commit messages only |
 | Work items and their status | `docs/tracker.md` | handoff only |
 | What the project is / is not | `docs/product-scope.md` | |
@@ -29,7 +30,7 @@ This file is the canonical instruction set. `CLAUDE.md` imports it. If any other
 
 ### Start of session ("pick up", "continue", "where were we", `/pickup`)
 
-1. Read, in order: `PROJECT_STATUS.md`, `context/SESSION-HANDOFF.md` (the **First thing next session** list first), `context/working-rules.md`, then the open rows of `docs/tracker.md` and `docs/decision-register.md`. Read `context/gotchas.md` before building or testing.
+1. Read, in order: `PROJECT_STATUS.md`, `context/SESSION-HANDOFF.md` (the **First thing next session** list first), `context/working-rules.md`, then the open rows of `docs/tracker.md` and `docs/decision-register.md`. Read `context/lessons.md` and `context/gotchas.md` before building or testing.
 2. Check the real state: `git status`, `git log --oneline -10`, `git fetch` and whether `main` is behind `origin/main`, then `gh pr list` and the CI status of open PRs. If the handoff and reality disagree, **reality wins**. Say what differed, then fix the handoff.
 3. Reply in about 10 lines, no more:
    - **Where we are:** phase, last thing finished (with PR or commit).
@@ -49,7 +50,7 @@ List only items waiting on the owner: open decisions (with your recommendation),
    - Replace **First thing next session** with the concrete next steps. Each says which file, which command and which decision.
    - Add the session block at the top: date, machine, what shipped (PR, commit), what's verified and what isn't, the owner's decisions in their words, and what's open.
    - Keep only the latest **two** session blocks. Move older ones to `docs/session-notes/YYYY-MM-DD-<topic>.md` and link them.
-2. Update `docs/tracker.md` (statuses, dates, PR links), `docs/decision-register.md` (anything decided), `PROJECT_STATUS.md` (if the state changed) and `context/gotchas.md` (anything learned the hard way).
+2. Update `docs/tracker.md` (statuses, dates, PR links), `docs/decision-register.md` (anything decided), `PROJECT_STATUS.md` (if the state changed) and `context/gotchas.md` (anything learned the hard way). Commit `context/lessons.md` if it changed (the improver may have updated it after an earlier session); if the improver isn't on, add a lesson there yourself when the owner corrected how you worked on this project.
 3. Run `bash scripts/check-context.sh`. Commit with message `handoff: <one-line summary>` and push. Handoff and docs-only commits may go straight to `main` (see §6). Code never does.
 4. Tell the owner, in three lines or fewer, what you recorded and what the next session will start with.
 
@@ -118,8 +119,8 @@ Examples: `docs/process/communication-style.md`.
 3. Commit with an imperative summary of 72 characters or fewer, and a body explaining *why*. Reference `T-0NN` and `D-0NN`.
 4. `git push -u origin HEAD`, then `gh pr create` using `.github/pull_request_template.md`. Fill in **every** section, including the verification evidence and any manual checks.
 5. Self-review the diff (Claude Code: `/code-review`) and fix what you find. Wait for CI.
-6. Tell the owner the PR is ready, with a 3-line summary and what they need to check.
-7. **Merge only when the owner says "merge" for that PR.** Squash-merge with `gh pr merge <number> --squash --delete-branch`, pull `main`, and record the merged SHA in the tracker and handoff.
+6. Once CI is green (not before: owners often merge as soon as they see the command), tell the owner the PR is ready: a 3-line summary, what they need to check, and the exact merge command, written to work from any folder: `gh pr merge 12 --squash --delete-branch -R owner/repo`.
+7. **Merge only when the owner says "merge" for that PR**, or let them run the command themselves. When they say it's merged, check with `gh pr view` before branching from `main`. Then pull `main` and record the merged SHA in the tracker and handoff.
 
 Docs and context-only changes (`context/`, `docs/`, `PROJECT_STATUS.md`) may be committed straight to `main` with the prefix `handoff:` or `docs:`. Code, build files, CI and assistant-behaviour changes (`AGENTS.md`, `.claude/settings.json`) always go through a PR.
 

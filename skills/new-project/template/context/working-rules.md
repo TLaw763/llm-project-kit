@@ -16,7 +16,7 @@ Format for each rule:
 ### R-001: Nothing merges without the owner's explicit go
 - **Set:** kit default (confirm at bootstrap)
 - **Why:** the owner reviews and checks the work before code lands on `main`.
-- **How to apply:** prepare the PR fully. Merge only after the owner says "merge" for *that* PR. Approval for one PR doesn't carry over to the next.
+- **How to apply:** prepare the PR fully and wait for CI. Then give the owner the exact merge command (it works from any folder because it names the repo with `-R`). Either they run it, or you merge after they say "merge" for *that* PR. Approval for one PR doesn't carry over to the next.
 
 ### R-002: Real data and production are off-limits without asking
 - **Set:** kit default (confirm at bootstrap)

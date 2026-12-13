@@ -25,8 +25,16 @@ In Claude Code:
 
 | Skill | Say | It does |
 |---|---|---|
-| `new-project` | "Start a new project called …" / "Set up the project kit in this repo" | Copies the project system into a new or existing folder (never overwrites a file), sets up git and, if you say yes, a private GitHub repo, registers the project, then runs the bootstrap session: machine check, interview, inbox sort, starter decisions, roadmap and first tracker items. On an existing repo it reads the code, docs and history first and asks you only to confirm. |
+| `new-project` | "Start a new project called …" / "Set up the project kit in this repo", or just start planning a new app, platform or rebuild | Copies the project system into a new or existing folder (never overwrites a file), sets up git and, if you say yes, a private GitHub repo, registers the project, then runs the bootstrap session: machine check, interview, inbox sort, starter decisions, roadmap and first tracker items. On an existing repo it reads the code, docs and history first and asks you only to confirm. |
 | `projects` | "What's going on across my projects?" / "What's ready or outstanding?" | Reads every registered project's status, handoff, git state and open PRs, then answers in four groups: what needs you, what the assistant can do next, what's stale, and which project to work on. |
+
+### It starts by itself when a project starts
+
+You don't have to remember to call it. The plugin's session-start hook adds one short instruction to every session that isn't already in a kit project: once a conversation turns into planning a new project (a new app, site, tool or platform, or combining or rebuilding existing projects), the assistant asks once, *"Want me to set it up with the project kit now?"*. On yes, `new-project` leads the inception and carries over what was already discussed. On no, it doesn't ask again that session.
+
+### Lessons improver (opt-in)
+
+An optional loop that learns how you like to work, after the improver idea in Google's Harness². After each session it reviews the transcript in the background with one `claude -p` call, keeps only lessons backed by evidence (a correction, a rejected step, an approach that failed and one that worked), and feeds them into later sessions: global lessons for every session, and each project's own `context/lessons.md`. It's off until you turn it on; `new-project` offers it once per machine. Details, cost and undo: [improver/README.md](improver/README.md).
 
 ### The registry: every session knows your projects
 
@@ -43,6 +51,7 @@ context/
   working-rules.md         standing rules from you, in your words, with dates
   environment.md           machine facts and commands (never secrets)
   gotchas.md               traps already hit once
+  lessons.md               how to work on this project, learned with evidence (improver or wrap-up)
 docs/
   decision-register.md     D-001… every decision: options, choice, your words, consequences
   tracker.md               T-001… every work item
@@ -93,7 +102,8 @@ These come from running a multi-repo project this way for months:
 6. **Say what's verified and what isn't.** "Built and unit-tested; not yet checked on a phone" is a complete, honest status.
 7. **Reality beats the handoff.** Every session checks git and the PRs before trusting the notes.
 8. **Handover docs are tested, not assumed.** A fresh session with only the docs has to get the project running.
-9. **Nothing merges without you saying so.** The assistant prepares everything up to the merge button.
+9. **Nothing merges without you saying so.** The assistant prepares everything up to the merge button, waits for CI, then gives you the exact merge command (it works from any folder).
+10. **Learn from corrections, with evidence.** A lesson is recorded only when something actually went wrong or you corrected the assistant, and it's dropped when it stops being true.
 
 ## Without Claude Code
 
@@ -103,6 +113,8 @@ Copy `skills/new-project/template/` into your project (rename `gitignore` to `.g
 
 ```
 .claude-plugin/            plugin and marketplace manifests
+hooks/                     plugin hooks: offer new-project when planning starts; run the improver
+improver/                  the opt-in lessons improver (reflect worker, prompt, on/off script)
 skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/
 skills/projects/           SKILL.md
 tests/smoke.sh             scaffolds a project and checks it (CI runs it)
