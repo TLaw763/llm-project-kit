@@ -11,7 +11,11 @@ file in the same format), parses each project's kit files and writes:
 Read-only: it never writes into a project. Git details are read from each project's
 own clone and skipped when the folder isn't a git work tree.
 
-Usage: build.py --out DIR [--registry FILE] [--title TEXT] [--hide-paths]
+Usage: build.py --out DIR [--registry FILE] [--title TEXT] [--hide-paths] [--extra FILE]
+
+--extra: a JSON object keyed by project name; each value is merged into that
+project's data. "links": [{"label": ..., "href": ...}] shows as buttons on the
+project page.
 """
 from __future__ import annotations
 
@@ -247,13 +251,17 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--registry", default=os.environ.get("PROJECT_KIT_REGISTRY", str(Path.home() / ".claude/project-kit/projects.md")))
     ap.add_argument("--title", default="Projects")
+    ap.add_argument("--extra", help="JSON file: {project name: {field: value}} merged into the data, e.g. links")
     ap.add_argument("--hide-paths", action="store_true", help="leave local folder paths out of the data (for a shared server)")
     a = ap.parse_args()
 
     out = Path(a.out)
+    extra = json.loads(read(Path(a.extra))) if a.extra else {}
     projects, seen = [], set()
     for name, path, repo, what in read_registry(Path(a.registry)):
         p = parse_project(name, path, repo, what)
+        if isinstance(extra.get(name), dict):
+            p.update({k: v for k, v in extra[name].items() if k not in ("id", "name")})
         while p["id"] in seen:
             p["id"] += "-2"
         seen.add(p["id"])

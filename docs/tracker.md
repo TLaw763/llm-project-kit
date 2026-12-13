@@ -35,3 +35,4 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 | T-102 | README cover | 2026-12-02 | #3 |
 | T-103 | Offer the kit when planning starts; lessons improver (1.1.0) | 2026-12-13 | #4 |
 | T-104 | Projects dashboard (1.2.0) | 2026-12-13 | #5 |
+| T-105 | Dashboard: extra per-project links (`--extra`) for the hosted hub | 2026-12-13 | #7 |
