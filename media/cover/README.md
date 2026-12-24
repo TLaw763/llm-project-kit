@@ -9,6 +9,6 @@
 node media/cover/record.mjs
 ```
 
-It needs Playwright (`PLAYWRIGHT_DIR`, default `~/code/card-web`) and the portfolio site's fonts: Bowlby One, Silkscreen and IBM Plex Mono (`FONT_DIR`, `OG_DIR`; defaults point into `~/code/enigmic-portfolio-site`). The fonts aren't committed here. `out/` is git-ignored.
+It needs Playwright (`PLAYWRIGHT_DIR`, default `~/code/cards-web`) and the portfolio site's fonts: Bowlby One, Silkscreen and IBM Plex Mono (`FONT_DIR`, `OG_DIR`; defaults point into `~/code/enigmic-portfolio`). The fonts aren't committed here. `out/` is git-ignored.
 
 To change the scene, edit the `steps` array in `cover.html`. `cover.html?final` shows the last frame without the animation.
