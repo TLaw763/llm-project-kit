@@ -11,8 +11,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { homedir } from "node:os";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const site = join(homedir(), "code/enigmic-portfolio-site/apps/portfolio-web");
-const PLAYWRIGHT_DIR = process.env.PLAYWRIGHT_DIR ?? join(homedir(), "code/card-web");
+const site = join(homedir(), "code/enigmic-portfolio/apps/portfolio-web");
+const PLAYWRIGHT_DIR = process.env.PLAYWRIGHT_DIR ?? join(homedir(), "code/cards-web");
 const FONT_DIR = process.env.FONT_DIR ?? join(site, ".next/static/media");
 const OG_DIR = process.env.OG_DIR ?? join(site, "assets/og");
 const size = { width: 1600, height: 1000 }; // 16:10, the portfolio's cover ratio
