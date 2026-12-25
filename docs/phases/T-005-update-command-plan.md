@@ -37,7 +37,7 @@ Decided without asking, because the repo or a convention answers it:
 What happens to each kind of file:
 - **Kit files** (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `scripts/`, `docs/process/`, `docs/templates/`, folder READMEs, `.github/`, `.gitignore`, `.gitattributes`): added, replaced or merged. A kit file the project deleted stays deleted and is reported.
 - **`.claude/settings.json`**: merged as JSON. Kit entries are added, the project's own entries stay.
-- **`docs/tracker.md`**: Urgency, Due, Needs, Branch and the Pin line are added; extra columns stay; "How to use" is merged; done rows still under Active move to Done, dated from git history.
+- **`docs/tracker.md`**: Urgency, Due, Needs, Branch and the Pin line are added; extra columns stay; "How to use" is merged; done rows still under Active move to Done with the kit's `archive.sh` (which also archives their notes and plans), dated from the status or from git history.
 - **The project's own files** (`README.md`, `PROJECT_STATUS.md`, `context/`, decision register, scope, architecture, roadmap): not changed by the script. Missing ones are added.
 
 ## Checks
@@ -50,7 +50,7 @@ What happens to each kind of file:
 - **An edit is lost.** Only an exact match with a release is replaced; everything else is merged. Tests edit every kit file and check that each edit survives.
 - **Branches in flight clash with the converted tracker** when they merge. The plan output names open task branches, so the owner can finish them first.
 - **A release forgets to add to `history/`.** A test fails when the template and the newest version in `history/` differ.
-- **A project with an unrecognised layout** (from before 1.0.0): the command stops and says so.
+- **A project with an unrecognised layout** (from before 1.0.0): the command stops and says so (less than 75% like every release; real projects score 93% or more).
 
 ## Verification plan
 - Automated (`tests/update.sh`): scaffold a project from each release, 1.0.0 to 1.3.0, update it, and require the same kit files as a new project, with `check-context.sh` passing. Then: edits kept in every kit file; a conflict reported; a deleted file left alone; settings merged; tracker with old columns, extra columns, escaped pipes, unknown statuses and done rows; dirty checkout untouched; no remote; second run changes nothing.
