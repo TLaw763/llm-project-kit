@@ -4,7 +4,8 @@
 #
 # Usage: bash scripts/next-task.sh [options] [T-NNN]
 #   (nothing)       the next task, why it won, the runner-up, and what can't start
-#   T-NNN           whether that task can start (exit 3 if it can't, 1 if there's no such task)
+#   T-NNN           whether that task can start, or be resumed on the branch that claimed it
+#                   (exit 3 if it can't, 1 if there's no such task)
 #   --brief         the next task and the runner-up only
 #   --tsv           one tab-separated line per open task, best first, with a header line
 #   --check         tracker problems, one per line (used by check-context.sh)
@@ -22,7 +23,7 @@
 set -u
 
 mode=human root="" today="" machine="" want=""
-usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --brief|--tsv|--check) mode="${1#--}" ;;
@@ -355,9 +356,11 @@ END {
     }
     i = OPEN[num]
     print(label(i))
-    if (STATE[i] == "ready") print("  can start: " SUM[i]); else print("  cannot start: " WHY[i])
+    if (STATE[i] == "ready") print("  can start: " SUM[i])
+    else if (STATE[i] == "claimed") print("  can be resumed on its branch, " BRANCH[i] ", if no other session is working on it")
+    else print("  cannot start: " WHY[i])
     print("  note: " (note(i) == "-" ? NONE : note(i)))
-    exit (STATE[i] == "ready" ? 0 : 3)
+    exit (STATE[i] == "ready" || STATE[i] == "claimed" ? 0 : 3)
   }
 
   if (nr == 0) print(nt ? "Nothing can start now." : "No open tasks in docs/tracker.md.")
@@ -373,8 +376,12 @@ END {
   if (MODE == "human") {
     if (nr > 2) print("Third: " label(order[3]) ", " SUM[order[3]])
     if (nr > 3) print((nr - 3) " more can start (--tsv lists them all).")
-    if (no) print("Cannot start now:")
-    for (k = 1; k <= no; k++) print("  " label(rest_[k]) ": " WHY[rest_[k]])
+    for (k = 1; k <= no; k++) if (STATE[rest_[k]] == "claimed") {
+      if (!nclaimed++) print("Claimed by another branch (resume there if no session is on it):")
+      print("  " label(rest_[k]) ": " WHY[rest_[k]])
+    }
+    if (no > nclaimed) print("Cannot start now:")
+    for (k = 1; k <= no; k++) if (STATE[rest_[k]] != "claimed") print("  " label(rest_[k]) ": " WHY[rest_[k]])
   }
   for (i = 1; i <= nwarn; i++) print("warn: " WARN[i])
 }

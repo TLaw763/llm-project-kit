@@ -107,6 +107,7 @@ next --tsv | awk -F'\t' 'NF != 15 { exit 1 }' || fail 'every TSV line has 15 fie
 # Asking for one task: 0 can start, 3 can't, 1 no such task.
 next T-001 >/dev/null
 rc=0; out="$(next T-003)" || rc=$?; is "$rc" 3 'exit code for a task that cannot start'; has "$out" 'cannot start: needs T-001'
+has "$(next T-007)" 'can be resumed on its branch, feat/T-007-elsewhere'
 rc=0; next T-090 >/dev/null || rc=$?; is "$rc" 1 'exit code for a done task'
 
 # Pin: on top, but not when it can't start, and a stale pin is reported.
@@ -154,7 +155,7 @@ has "$(next)" 'T-004 has no priority; counted as P3'
 
 # Archiving: the files move, links to and from them are fixed, the row goes to Done.
 git checkout -q -- docs
-tracker T-005 '| T-005 | Import \| export | feat | P1 | | | review | AI | | | [plan](phases/T-005-import-plan.md) | |
+tracker T-005 '| T-005 | Import \| export | feat | P1 | | | review | AI | | | [plan](phases/T-005-import-plan.md), D-007 | keep a \| b |
 | T-006 | Next | feat | P1 | | | todo | AI | T-005 | | | see [note](tasks/T-005.md#why) |'
 cat > docs/tasks/T-005.md <<'MD'
 # T-005
@@ -169,10 +170,10 @@ git add -A && git commit -qm tasks
 before="$(git status --porcelain)"
 if bash scripts/archive.sh T-999 '#1' >/dev/null 2>&1; then fail 'archiving an unknown task should fail'; fi
 is "$(git status --porcelain)" "$before" 'a failed archive changes nothing'
-limit bash scripts/archive.sh T-005 '#34' --date 2026-06-10 >/dev/null
+limit bash scripts/archive.sh T-5 '#34' --date 2026-06-10 >/dev/null
 [ -f docs/archive/T-005.md ] && [ -f docs/archive/T-005-import-plan.md ] || fail 'files not archived'
 [ ! -e docs/tasks/T-005.md ] && [ ! -e docs/phases/T-005-import-plan.md ] || fail 'files left behind'
-is "$(tail -n 1 docs/tracker.md)" '| T-005 | Import \| export | 2026-06-10 | #34 · [note](archive/T-005.md) · [plan](archive/T-005-import-plan.md) |' 'Done row'
+is "$(tail -n 1 docs/tracker.md)" '| T-005 | Import \| export | 2026-06-10 | #34 · [note](archive/T-005.md) · [plan](archive/T-005-import-plan.md), D-007 · keep a \| b |' 'Done row'
 is "$(grep -c '^| T-005 ' docs/tracker.md)" 1 'one row left'
 has "$(cat docs/tracker.md)" '**Pin:** _none_'; has "$(cat docs/tracker.md)" '[note](archive/T-005.md#why)'
 is "$(sed -n 2p docs/archive/T-005.md)" '[plan](T-005-import-plan.md) · [other](../tasks/T-006.md) · [tracker](../tracker.md) · [web](https://example.com/docs/tasks/T-005.md)' 'links in the note'
@@ -183,9 +184,19 @@ is "$(cat NOTES.md)" '[plan](docs/archive/T-005-import-plan.md)' 'links in a roo
 is "$(order)" 'T-006' 'archiving frees the task that needed it'
 bash scripts/check-context.sh >/dev/null || fail 'check-context after archiving'
 
+# The reference goes in the right column, and a Done table without one stops the archive.
+git add -A && git commit -qm archived
+sed 's,^| ID | Item | Done (date) | PR / SHA |,| ID | Item | Pri | Link |,' docs/tracker.md > "$tmp/t" && cp "$tmp/t" docs/tracker.md
+limit bash scripts/archive.sh T-006 '#35' >/dev/null
+has "$(tail -n 1 docs/tracker.md)" '| T-006 | Next | | #35 · [note](archive/T-006.md)'
+git reset -q && git checkout -q -- docs && rm -f docs/archive/T-006.md
+sed 's,PR / SHA,Pri,' docs/tracker.md > "$tmp/t" && cp "$tmp/t" docs/tracker.md
+if bash scripts/archive.sh T-006 '#35' >/dev/null 2>&1; then fail 'a Done table without a PR column should fail'; fi
+[ -f docs/tasks/T-006.md ] || fail 'a failed archive moved a file'
+git checkout -q -- docs
+
 # Each new check fails when it should.
 check_fails() { local out; if out="$(bash scripts/check-context.sh)"; then fail "check-context should fail: $1"; fi; has "$out" "$1"; }
-git add -A && git commit -qm archived
 sed 's/| todo | AI | T-005/| paused | AI | T-005/' docs/tracker.md > "$tmp/t" && cp "$tmp/t" docs/tracker.md
 check_fails 'FAIL: T-006 has an unknown status: paused'
 sed 's/| paused | AI | T-005/| done | AI | T-005/' "$tmp/t" > docs/tracker.md

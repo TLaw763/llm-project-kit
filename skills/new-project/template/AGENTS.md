@@ -35,7 +35,7 @@ This file is the canonical instruction set. `CLAUDE.md` imports it. If any other
 A session works on **one task, to one outcome**. Building it, testing it, fixing what it broke, review and merge all belong to that outcome.
 
 - **A quick side question:** answer it, then go back to the task.
-- **A new topic** (another bug, feature or idea): don't start it. Log it in `docs/tracker.md` with a priority and your suggested urgency (the owner can overrule both), write a short `docs/tasks/T-NNN.md` if there's context worth keeping, and ask: "Open a new session for this?" On yes, open it if your tool can (T3 Code can); otherwise print a prompt to paste, starting with `pick up T-NNN`. If the owner says "stay here", do it here.
+- **A new topic** (another bug, feature or idea): don't start it. Log it in `docs/tracker.md` with a priority and your suggested urgency (the owner can overrule both), and write a short `docs/tasks/T-NNN.md` if there's context worth keeping. Put both on `main` (a pushed `docs:` commit), or the new session can't see them and another one may take the same number; if you can't, put the whole topic in the prompt instead. Then ask: "Open a new session for this?" On yes, open it if your tool can (T3 Code can); otherwise print a prompt to paste, starting with `pick up T-NNN`. If the owner says "stay here", do it here.
 - **The task is finished:** wrap up and stop. Don't offer to start the next task in this session.
 - **Claiming:** one task, one branch, one worktree. When you start, create the branch with the task's number in its name and fill in **Branch** and `in progress` in the tracker. Other sessions see the claim through the branch name, even before the tracker change reaches `main`.
 
@@ -43,12 +43,12 @@ A session works on **one task, to one outcome**. Building it, testing it, fixing
 
 1. Read `PROJECT_STATUS.md`, `context/SESSION-HANDOFF.md` and `context/working-rules.md`.
 2. Check the real state: `git status`, `git log --oneline -10`, `git fetch --prune` and whether `main` is behind `origin/main`, then `gh pr list` and the CI status of open PRs. If the files and reality disagree, **reality wins**. Say what differed, then fix the files. If a task's PR has been merged but the task is still open, finish it first ("When a task is finished" below).
-3. Run `bash scripts/next-task.sh`. It names exactly one task. If the owner named one ("pick up T-012"), run `bash scripts/next-task.sh T-012` and take that one. A task that can't start isn't picked, even when it's pinned or named: say what's in the way. If no task can start, say what's in the way of the first few.
+3. Run `bash scripts/next-task.sh`. It names exactly one task. If the owner named one ("pick up T-012"), run `bash scripts/next-task.sh T-012` and take that one. A task that can't start isn't picked, even when it's pinned or named: say what's in the way. A task claimed by its own branch isn't lost: if the owner names it and no other session is on it, carry on in that branch. If no task can start, say what's in the way of the first few.
 4. Read that task's note (`docs/tasks/T-NNN.md`), its plan if it has one, and the decisions they link. Read no other task's notes. Read `context/lessons.md` and `context/gotchas.md` before building or testing.
 5. Reply in about 10 lines, no more:
    - **Next task:** its number and title, why it won, where it stands and the first step.
    - **Runner-up:** one line.
-   - **In flight:** branches or PRs open, and their state.
+   - **In flight:** branches or PRs open, and their state, including tasks claimed by another branch (unfinished work the owner may want to resume).
    - **Needs you:** decisions, reviews, manual checks, merges, dated items.
 6. Then wait for the owner's go, unless they named the task themselves or its note says the step was already approved.
 

@@ -6,7 +6,7 @@ Turns a freshly installed kit into **this** project. About an hour; it can stop 
 
 **If planning already started before the kit was installed** (an earlier conversation, a plan document, notes), draft every step from that first and ask only to confirm, fill gaps or correct. Don't make the owner say it twice.
 
-Write results into the files as you go. Commit after each step with `docs: bootstrap step N: …`. If the session was interrupted, check the handoff and `git log` to see which steps are done, and continue from there.
+Write results into the files as you go. Commit after each step with `docs: bootstrap step N: …`. If the session was interrupted, check `docs/tasks/T-001.md` (if there is one) and `git log` to see which steps are done, and continue from there.
 
 ## Step 1: Machine check
 Run read-only version checks for the tools this project needs (`git`, `gh auth status` showing the account name only, language runtimes, package manager, Docker if used) and fill in `context/environment.md`. Report anything missing with the exact install command. **Don't install anything without asking.**

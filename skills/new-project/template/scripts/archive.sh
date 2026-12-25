@@ -2,7 +2,8 @@
 # Archives a finished task. Nothing is deleted:
 #   - moves its note (docs/tasks/T-NNN*.md) and plan (docs/phases/T-NNN*.md) to docs/archive/
 #   - fixes the links to and from those files in every Markdown file
-#   - moves its row in docs/tracker.md to Done, and clears the pin if it was pinned
+#   - moves its row in docs/tracker.md to Done with its links and notes, and clears the pin
+#     if it was pinned
 #
 # Usage: bash scripts/archive.sh T-NNN <PR, SHA or ->     for example: archive.sh T-012 "#34"
 #        --date YYYY-MM-DD   the day it was finished (default: today)
@@ -13,7 +14,7 @@
 set -euo pipefail
 export LC_ALL=C
 
-usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0" >&2; exit 2; }
 die() { echo "archive: $*" >&2; exit 1; }
 
 id="" ref="" date="$(date +%Y-%m-%d)"
@@ -34,14 +35,16 @@ tracker=docs/tracker.md
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 moves="$tmp/moves"; : > "$moves"   # old path <tab> new path
 links=""
-for f in docs/tasks/"$id".md docs/tasks/"$id"-*.md docs/phases/"$id".md docs/phases/"$id"-*.md; do
-  [ -f "$f" ] || continue
+# By number, so T-5 finds T-005.md too.
+name='^T-([0-9]+)(-.*)?[.]md$'
+for f in docs/tasks/T-*.md docs/phases/T-*.md; do
+  [ -f "$f" ] && [[ "${f##*/}" =~ $name ]] && [ $((10#${BASH_REMATCH[1]})) -eq $((10#${id#T-})) ] || continue
   kind=note; case "$f" in docs/phases/*) kind=plan ;; esac
   to="docs/archive/${f##*/}"
   if cut -f2 "$moves" | grep -qxF "$to"; then to="${to%.md}-$kind.md"; fi
   [ ! -e "$to" ] || die "$to already exists"
   printf '%s\t%s\n' "$f" "$to" >> "$moves"
-  links="$links · [$kind](archive/${to##*/})"
+  links="$links$kind"$'\t'"${f#docs/}"$'\t'"archive/${to##*/}"$'\n'
 done
 
 # 1. The tracker: move the row to the end of the Done table.
@@ -76,11 +79,13 @@ comment { if (/-->/) comment = 0; next }
 !/^[ \t]*[|]/ { in_table = 0; prev = ""; next }
 !in_table && prev != "" && /^[-:| \t\r]+$/ && /-/ {
   for (k in head) delete head[k]
-  n = split_row(prev, c); idcol = 1; item = 2
+  n = split_row(prev, c); idcol = 1; item = 2; linkcol = notecol = 0
   for (k = 1; k <= n; k++) {
     h = tolower(c[k]); head[k] = h
     if (h == "id") idcol = k
     if (h == "item" || h == "task" || h == "title") item = k
+    if (h == "link") linkcol = k
+    if (h == "notes") notecol = k
   }
   if (section == "done" && !done_at) { done_at = NR; ncol = n; for (k = 1; k <= n; k++) dhead[k] = head[k]; didcol = idcol; ditem = item }
   in_table = 1; next
@@ -92,22 +97,35 @@ comment { if (/-->/) comment = 0; next }
   if (section == "done") {
     if (done_at) done_at = NR
     if (task(c[idcol]) == want) already = 1
-  } else if (section == "active" && !row && task(c[idcol]) == want) { row = NR; name = c[idcol]; title = c[item] }
+  } else if (section == "active" && !row && task(c[idcol]) == want) {
+    row = NR; name = c[idcol]; title = c[item]
+    if (linkcol) oldlink = c[linkcol]
+    if (notecol) oldnote = c[notecol]
+  }
 }
 END {
   if (row && already) { print "archive: " ENVIRON["AR_ID"] " is under both Active and Done in the tracker" | "cat 1>&2"; exit 1 }
   if (!row && !already) { print "archive: " ENVIRON["AR_ID"] " is not in the tracker" | "cat 1>&2"; exit 1 }
   if (row && !done_at) { print "archive: the tracker has no table under a Done heading" | "cat 1>&2"; exit 1 }
   if (row) {
-    ref = escape(ENVIRON["AR_REF"]) ENVIRON["AR_LINKS"]; put = 0; new = "|"
+    # The reference, links to the archived files, then what the row said under Link and Notes.
+    ref = escape(ENVIRON["AR_REF"]); put = 0; new = "|"
+    n = split(ENVIRON["AR_LINKS"], file, "\n")
+    for (i = 1; i < n; i++) {
+      split(file[i], f, "\t")
+      if (!index(oldlink, "(" f[2])) ref = ref " · [" f[1] "](" f[3] ")"
+    }
+    if (oldlink != "" && oldlink != ENVIRON["AR_REF"]) ref = ref " · " oldlink
+    if (oldnote != "") ref = ref " · " oldnote
     for (k = 1; k <= ncol; k++) {
       v = ""
       if (k == didcol) v = name
       else if (k == ditem) v = title
       else if (dhead[k] ~ /^(done|date|finished)/) v = ENVIRON["AR_DATE"]
-      else if (!put && dhead[k] ~ /(pr|sha|link)/) { v = ref; put = 1 }
+      else if (!put && dhead[k] ~ /(^|[^a-z])(prs?|sha|links?)([^a-z]|$)/) { v = ref; put = 1 }
       new = new " " v (v == "" ? "|" : " |")
     }
+    if (!put) { print "archive: the Done table has no PR, SHA or Link column" | "cat 1>&2"; exit 1 }
   }
   for (i = 1; i <= NR; i++) {
     if (i != row) print line[i]
