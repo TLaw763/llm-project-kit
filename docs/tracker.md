@@ -26,7 +26,7 @@ Every work item lives here. Notes and the handoff point to items by ID and don't
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | T-001 | Server-hosted hub built with `dashboard/build.py` | feat | P1 | whenever | | todo | AI | | | D-006 | Lives in its own private repo; this repo only gets fixes it needs |
 | T-002 | Registry: a column or flag for "tracked, not on the kit" | feat | P3 | whenever | | todo | AI | | | D-005 | The dashboard reads the files today |
-| T-003 | Test on macOS (bash 3.2, BSD tools) | test | P2 | whenever | | todo | Owner | machine: macos | | | |
+| T-003 | Test on macOS (bash 3.2, BSD tools) | test | P3 | whenever | | todo | Owner | machine: macos | | | The owner has no Mac (2026-12-25), so this waits for one. Lowered from P2 |
 | T-005 | Update command: record the kit version in each project, bring adopted projects up to date, convert their trackers | feat | P1 | soon | | todo | AI | T-004 | | | Step 2. After T-004. Never overwrite a project's own edits; unknown statuses need mapping |
 | T-006 | Reassess: `docs/process/reassess.md` and `/reassess`, suggested by pickup | feat | P1 | whenever | | todo | AI | T-004, D-011 | | D-011 | Step 3. After T-004. Suggest it when: more than 3 tasks are "now"; more than half of open tasks are P0/P1; rank 1 was decided by task number only; a phase just finished; an open task is untouched for 30 days. Output: one table (raise, lower, split, merge, park, drop, with reasons), approved once by the owner |
 | T-007 | Dashboard: "All tasks" across projects with filters, "Next up" per project, reassess warning, button that copies the reassess prompt | feat | P1 | whenever | | todo | AI | T-004, T-006, D-011 | | D-006, D-011 | Step 4. After T-004 and T-006. Stays static and read-only |

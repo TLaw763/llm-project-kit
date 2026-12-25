@@ -6,6 +6,8 @@ The assistant fills this in during the bootstrap session with read-only version 
 
 ---
 
+The owner uses no macOS machine (2026-12-25: "I am not using macos on any of my machines right now"). macOS support is for other users of the kit and is untested there (T-003).
+
 ## Machine: development laptop (Fedora 45)
 
 | Item | Value | Checked |
@@ -19,7 +21,7 @@ The assistant fills this in during the bootstrap session with read-only version 
 |---|---|---|
 | Plugin | 1.3.0, user scope; updated by the owner | 2026-12-25 |
 | Tests | `tests/smoke.sh` from the marketplace clone: `smoke: all good` (run by the owner) | 2026-12-25 |
-| Operating system | not confirmed; the shell prompt looks like Linux, so this doesn't count as the macOS test (T-003). `uname -s` settles it | 2026-12-25 |
+| Operating system | Linux (`uname -s`, run by the owner) | 2026-12-25 |
 
 ## Commands
 

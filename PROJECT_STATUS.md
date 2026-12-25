@@ -22,7 +22,8 @@
 3. T-001: server-hosted hub
 
 ## Waiting on the owner
-- T-003: run `tests/smoke.sh` on macOS
+- _nothing_
 
 ## Known risks
+- Not tested on macOS: the owner has no Mac (T-003).
 - The improver calls `claude -p` in the background: a Claude Code CLI change can break it silently (it logs to `reflect.log`).
