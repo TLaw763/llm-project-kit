@@ -33,14 +33,14 @@ Go through [starter-decisions.md](starter-decisions.md) one at a time in the for
 ## Step 5: Plan
 - Draft `docs/architecture.md` from the decisions.
 - Adjust `docs/roadmap.md` phases and gates to this project.
-- Break Phase 0 and the start of Phase 1 into tracker items (T-002 onward) with priority and who does each.
+- Break Phase 0 and the start of Phase 1 into tracker items (T-002 onward) with priority, urgency, who does each and what each one needs first. Check the order with `bash scripts/next-task.sh`.
 - Fill in `PROJECT_STATUS.md` and the project's `README.md`.
 - Put the real build and test commands into `context/environment.md`, `testing-and-verification.md`, `.claude/settings.json` (allow list) and `.github/workflows/ci.yml`.
 
 ## Step 6: First handoff
-Run the end-of-session protocol (AGENTS.md §2): handoff with a concrete "First thing next session", tracker, status, `bash scripts/check-context.sh`, commit, push. Tell the owner:
+Run the end-of-session protocol (AGENTS.md §2): archive T-001 (`bash scripts/archive.sh T-001 -`), rewrite the handoff as a short project summary, tracker, status, `bash scripts/check-context.sh`, commit, push. Tell the owner:
 
 > "Next time, open a session in this folder and say 'pick up where we left off'."
 
 ## Check it worked
-Open a fresh session and say only **"pick up where we left off"**. The reply should name the phase, the last thing done, what's in flight, what needs the owner and a recommended next step, with nothing explained again. If something's missing, fix the file that should have held it.
+Open a fresh session and say only **"pick up where we left off"**. The reply should name the phase, the last thing done, what's in flight, what needs the owner and exactly one next task, with nothing explained again. If something's missing, fix the file that should have held it.

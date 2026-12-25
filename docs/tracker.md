@@ -1,31 +1,38 @@
 # Tracker
 
-Every work item lives here. The handoff points to items by ID and doesn't repeat them.
+Every work item lives here. Notes and the handoff point to items by ID and don't repeat them.
 
 ## How to use
 
 - **ID:** `T-NNN`, never reused.
 - **Type:** `feat` · `fix` · `spike` (research or prototype) · `docs` · `build` · `test` · `chore` · `decision` (an item whose output is a register entry).
 - **Priority:** `P0` (blocks everything) · `P1` (this phase) · `P2` (next) · `P3` (someday).
-- **Status:** `todo` · `in progress` · `blocked` (say on what) · `review` (PR open) · `owner-test` (waiting for the owner to check it) · `done`.
+- **Urgency:** `now` · `soon` · `whenever` (or empty). The assistant suggests it when it logs a task; the owner can overrule it.
+- **Due:** `YYYY-MM-DD`, only for a real deadline. It counts as `soon` from 14 days before and as `now` from 3 days before.
+- **Status:** `todo` · `in progress` · `blocked` (something outside the tracker is in the way: say what) · `review` (PR open) · `owner-test` (waiting for the owner to check it) · `done`.
 - **Who:** `AI` (the assistant can do it alone) · `Owner` (needs the owner: a decision, a manual check, accounts, money) · `Both`.
-- **Link:** PR, D-number, or phase doc.
-- When an item is done, move it to **Done** with the date and the merged PR or SHA.
+- **Needs:** what must be true before it can start, separated by commas: `T-012` (that task is done) · `D-007` (that decision is accepted) · `from 2027-01-10` (not before that date) · `machine: macos` (a hostname, or `macos`, `linux` or `windows`). Anything else counts as unmet until you remove it. A task waiting on another one stays `todo`: it frees up by itself.
+- **Branch:** the branch that has claimed the task. A branch with the task's number in its name (`feat/T-012-csv-import`) counts as a claim too.
+- **Link:** PR, D-number, or phase doc. The task's own note is `docs/tasks/T-NNN.md`.
+- **What's next** isn't written here: `bash scripts/next-task.sh` works it out. "Do T-012 next" goes in the **Pin** line, one task at most.
+- When an item is done, `bash scripts/archive.sh T-012 "#34"` moves it to **Done** and its note and plan to `archive/`.
 - New ideas go in **Inbox / ideas** until they're triaged into a priority. Triaging is quick; ask the owner during `/whats-next` if it's unclear.
 
 ## Active
 
-| ID | Item | Type | Pri | Status | Who | Link | Notes |
-|---|---|---|---|---|---|---|---|
-| T-001 | Server-hosted hub built with `dashboard/build.py` | feat | P1 | todo | AI | D-006 | Lives in its own private repo; this repo only gets fixes it needs |
-| T-002 | Registry: a column or flag for "tracked, not on the kit" | feat | P3 | todo | AI | D-005 | The dashboard reads the files today |
-| T-003 | Test on macOS (bash 3.2, BSD tools) | test | P2 | todo | Owner | | |
-| T-004 | One-outcome sessions, task notes, ranking script, archiving | feat | P1 | todo | AI | [plan](phases/T-004-one-outcome-sessions-plan.md), D-008, D-009, D-010 | Step 1. Start here |
-| T-005 | Update command: record the kit version in each project, bring adopted projects up to date, convert their trackers | feat | P1 | blocked | AI | | Step 2. After T-004. Never overwrite a project's own edits; unknown statuses need mapping |
-| T-006 | Reassess: `docs/process/reassess.md` and `/reassess`, suggested by pickup | feat | P1 | blocked | AI | D-011 | Step 3. After T-004. Suggest it when: more than 3 tasks are "now"; more than half of open tasks are P0/P1; rank 1 was decided by task number only; a phase just finished; an open task is untouched for 30 days. Output: one table (raise, lower, split, merge, park, drop, with reasons), approved once by the owner |
-| T-007 | Dashboard: "All tasks" across projects with filters, "Next up" per project, reassess warning, button that copies the reassess prompt | feat | P1 | blocked | AI | D-006, D-011 | Step 4. After T-004 and T-006. Stays static and read-only |
-| T-008 | Make the new-project skill available to Codex | feat | P2 | todo | AI | | The plugin and its offer are Claude Code only today |
-| T-009 | Permissions: `git push -u origin` is allowed for any branch, so `git push -u origin main` skips the "ask" rule | fix | P2 | todo | AI | | Template and this repo |
+**Pin:** _none_
+
+| ID | Item | Type | Pri | Urgency | Due | Status | Who | Needs | Branch | Link | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T-001 | Server-hosted hub built with `dashboard/build.py` | feat | P1 | whenever | | todo | AI | | | D-006 | Lives in its own private repo; this repo only gets fixes it needs |
+| T-002 | Registry: a column or flag for "tracked, not on the kit" | feat | P3 | whenever | | todo | AI | | | D-005 | The dashboard reads the files today |
+| T-003 | Test on macOS (bash 3.2, BSD tools) | test | P2 | whenever | | todo | Owner | machine: macos | | | |
+| T-004 | One-outcome sessions, task notes, ranking script, archiving | feat | P1 | soon | | in progress | AI | | `feat/T-004-one-outcome-sessions` | [plan](phases/T-004-one-outcome-sessions-plan.md), D-008, D-009, D-010, D-012 | Step 1 |
+| T-005 | Update command: record the kit version in each project, bring adopted projects up to date, convert their trackers | feat | P1 | soon | | todo | AI | T-004 | | | Step 2. After T-004. Never overwrite a project's own edits; unknown statuses need mapping |
+| T-006 | Reassess: `docs/process/reassess.md` and `/reassess`, suggested by pickup | feat | P1 | whenever | | todo | AI | T-004, D-011 | | D-011 | Step 3. After T-004. Suggest it when: more than 3 tasks are "now"; more than half of open tasks are P0/P1; rank 1 was decided by task number only; a phase just finished; an open task is untouched for 30 days. Output: one table (raise, lower, split, merge, park, drop, with reasons), approved once by the owner |
+| T-007 | Dashboard: "All tasks" across projects with filters, "Next up" per project, reassess warning, button that copies the reassess prompt | feat | P1 | whenever | | todo | AI | T-004, T-006, D-011 | | D-006, D-011 | Step 4. After T-004 and T-006. Stays static and read-only |
+| T-008 | Make the new-project skill available to Codex | feat | P2 | whenever | | todo | AI | | | | The plugin and its offer are Claude Code only today |
+| T-009 | Permissions: `git push -u origin` is allowed for any branch, so `git push -u origin main` skips the "ask" rule | fix | P2 | whenever | | todo | AI | | | | Template and this repo |
 
 ## Inbox / ideas
 

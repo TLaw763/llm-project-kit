@@ -1,9 +1,9 @@
 # Slice plan: T-004 One-outcome sessions, task ranking and archiving
 
 - **Tracker item / phase:** T-004 · Rollout and dogfooding
-- **Decisions it depends on:** D-008, D-009, D-010 (Accepted 2026-12-25). D-011 shapes T-006 and T-007.
+- **Decisions it depends on:** D-008, D-009, D-010, D-012 (Accepted 2026-12-25). D-011 shapes T-006 and T-007.
 - **Branch:** `feat/T-004-one-outcome-sessions`
-- **Written:** 2026-12-25, from a review of the kit with the owner. Items under "Proposed details" were filled in by the assistant and not discussed; show them to the owner before building on them.
+- **Written:** 2026-12-25, from a review of the kit with the owner. "Proposed details" came from the assistant and were confirmed on 2026-12-25 (D-012).
 
 ## Why
 Sessions start on one task, finish it, then drift into three or four others. They run out of context and get summarised, handoffs mix topics, and parallel sessions edit the same files. The kit resumes a *project*; it has no way to start, hold or hand over a single *task*.
@@ -51,7 +51,9 @@ Sessions start on one task, finish it, then drift into three or four others. The
 
 Every template file has a copy at the repo root (this repo runs on its own kit). Change both. Bump the plugin version.
 
-## Proposed details (confirm with the owner)
+## Proposed details
+Confirmed by the owner on 2026-12-25 with changes and three additions, recorded as D-012. Where this list differs, D-012 wins: the handoff limit is 8 KB, and the output is tab-separated text.
+
 - Due within 3 days or overdue counts as "now"; within 14 days counts as "soon".
 - `Both` tasks can be picked, labelled as needing the owner. `Owner`, `review` and `owner-test` can't.
 - Size limits: 8 KB for a task note, 12 KB for the handoff.

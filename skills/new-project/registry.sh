@@ -12,6 +12,7 @@
 # Override the location with PROJECT_KIT_REGISTRY.
 set -uo pipefail
 
+here="$(cd "$(dirname "$0")" && pwd)"
 reg="${PROJECT_KIT_REGISTRY:-$HOME/.claude/project-kit/projects.md}"
 
 init() {
@@ -65,6 +66,7 @@ case "${1:-}" in
           grep -m1 '^| \*\*Status\*\*' PROJECT_STATUS.md | sed 's/^/  /'
           grep -m1 '^| \*\*Phase\*\*' PROJECT_STATUS.md | sed 's/^/  /'
         }
+        [ -f docs/tracker.md ] && bash "$here/template/scripts/next-task.sh" --root . --brief 2>/dev/null | head -n 1 | cut -c1-200 | sed 's/^/  /'
         [ -f context/SESSION-HANDOFF.md ] && {
           echo "  first thing next session:"
           awk '/^## First thing next session/{p=1; next} /^## /{if(p) exit} p && NF' context/SESSION-HANDOFF.md | head -n 3 | cut -c1-200 | sed 's/^/    /'

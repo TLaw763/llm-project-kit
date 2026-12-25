@@ -103,4 +103,11 @@ assert demo["links"][0]["href"] == "sites/demo/"
 PY
 [ -f "$tmp/dash/index.html" ] && [ -f "$tmp/dash/files/demo/PROJECT_STATUS.md" ]
 
+# The registry status names each project's next task, using the kit's ranking.
+out="$(bash "$kit/registry.sh" status)"
+grep -q 'Next: T-001 Bootstrap session' <<<"$out"
+
+# Ranking, archiving, tracker checks and task hooks.
+bash "$root/tests/tasks.sh"
+
 echo "smoke: all good"

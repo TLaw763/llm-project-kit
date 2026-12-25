@@ -14,15 +14,15 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-- _none_
+- T-004 (1.3.0): one-outcome sessions, task notes, ranking and archiving, on `feat/T-004-one-outcome-sessions` ([note](docs/tasks/T-004.md))
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
-1. T-004: one-outcome sessions, task notes, ranking and archiving ([plan](docs/phases/T-004-one-outcome-sessions-plan.md))
-2. T-005: update command for projects already on the kit (after T-004)
-3. T-006: reassess priorities, then T-007: tasks across all projects on the dashboard
+1. T-005: update command for projects already on the kit (after T-004)
+2. T-006: reassess priorities (after T-004)
+3. T-007: tasks across all projects on the dashboard (after T-006)
 
 ## Waiting on the owner
-- _nothing_
+- T-004: the manual checklist in its PR, then the merge
 
 ## Known risks
 - The improver calls `claude -p` in the background: a Claude Code CLI change can break it silently (it logs to `reflect.log`).

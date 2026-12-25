@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# Tests the ranking, archiving, the tracker and size checks, and the task hooks, in a
+# scaffolded project. smoke.sh runs this. TEST_AWK=/path/to/awk uses another awk.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+if [ -n "${TEST_AWK:-}" ]; then
+  mkdir "$tmp/awk"; ln -s "$TEST_AWK" "$tmp/awk/awk"; export PATH="$tmp/awk:$PATH"
+fi
+bash "$root/skills/new-project/scaffold.sh" "$tmp/p" Demo >/dev/null
+cd "$tmp/p"
+export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.com GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.com
+git init -qb main && git add -A && git commit -qm init
+
+fail() { echo "tasks: $*" >&2; exit 1; }
+has() { grep -qF -- "$2" <<<"$1" || fail "expected '$2' in: $1"; }
+hasnt() { ! grep -qF -- "$2" <<<"$1" || fail "did not expect '$2' in: $1"; }
+# Kills a hung script after 20 seconds (macOS has no timeout command).
+limit() { "$@" & local pid=$! rc=0; { sleep 20; kill "$pid"; } >/dev/null 2>&1 & local dog=$!; wait "$pid" || rc=$?; kill "$dog" 2>/dev/null || true; return $rc; }
+next() { bash scripts/next-task.sh --today 2026-06-10 --machine 'devbox|linux' "$@"; }
+order() { next --tsv 2>/dev/null | awk -F'\t' '$1 ~ /^[0-9]+$/ { printf "%s%s", (n++ ? " " : ""), $2 }'; }
+state() { next --tsv 2>/dev/null | awk -F'\t' -v t="$1" '$2 == t { print $3 }'; }
+is() { [ "$1" = "$2" ] || fail "$3: expected '$2', got '$1'"; }
+# tracker <pin> <rows>: writes the Active table; the Done table holds T-090.
+tracker() {
+  printf '# Tracker\n\n## Active\n\n**Pin:** %s\n\n| ID | Item | Type | Pri | Urgency | Due | Status | Who | Needs | Branch | Link | Notes |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n%s\n\n## Inbox / ideas\n\n| ID | Idea |\n|---|---|\n| T-095 | an idea, not a task |\n\n## Done\n\n| ID | Item | Done (date) | PR / SHA |\n|---|---|---|---|\n| T-090 | Old | 2026-01-01 | #1 |\n' "$1" "$2" > docs/tracker.md
+}
+
+# A new project starts with the bootstrap.
+has "$(next --brief)" 'Next: T-001 Bootstrap session'
+
+# Score order: P1 now 45 > P0 40 > P1 soon 35 > P1 30 > P2 20 > P3 10.
+tracker _none_ '| T-001 | a | feat | P3 | | | todo | AI | | | | |
+| T-002 | b | feat | P2 | whenever | | todo | AI | | | | |
+| T-003 | c | feat | P1 | | | todo | AI | | | | |
+| T-004 | d | feat | P1 | soon | | todo | AI | | | | |
+| T-005 | e | feat | P0 | | | todo | AI | | | | |
+| T-006 | f | feat | P1 | now | | todo | AI | | | | |'
+is "$(order)" 'T-006 T-005 T-004 T-003 T-002 T-001' 'score order'
+out="$(next)"
+has "$out" 'Next: T-006 f'; has "$out" '45 = P1 (30) + now (15) + unblocks 0 (0)'
+has "$out" 'ahead of T-005 because: score 45 against 40'; has "$out" 'Runner-up: T-005 e'; has "$out" '3 more can start'
+
+# Due dates raise urgency (3 days or past = now, 14 = soon) and never lower it.
+tracker _none_ '| T-001 | past | feat | P2 | | 2026-06-01 | todo | AI | | | | |
+| T-002 | 3 days | feat | P2 | | 2026-06-13 | todo | AI | | | | |
+| T-003 | 4 days | feat | P2 | | 2026-06-14 | todo | AI | | | | |
+| T-004 | 14 days | feat | P2 | | 2026-06-24 | todo | AI | | | | |
+| T-005 | 15 days | feat | P2 | | 2026-06-25 | todo | AI | | | | |
+| T-006 | far, but now | feat | P2 | now | 2027-06-25 | todo | AI | | | | |'
+is "$(next --tsv | cut -f2,4,6 | tail -n +2 | tr '\t\n' ': ')" 'T-001:35:now T-002:35:now T-006:35:now T-003:25:soon T-004:25:soon T-005:20:whenever ' 'due dates'
+
+# Unblocking: +2 per open task, at most 6. Ties: unblocks most, earliest due, lowest number.
+tracker _none_ '| T-010 | plain | feat | P1 | | | todo | AI | | | | |
+| T-009 | plain, lower number | feat | P1 | | | todo | AI | | | | |
+| T-011 | due | feat | P1 | | 2026-12-01 | todo | AI | | | | |
+| T-012 | due earlier | feat | P1 | | 2026-11-01 | todo | AI | | | | |
+| T-020 | frees 4 | feat | P2 | | | todo | AI | | | | |
+| T-021 | w | feat | P3 | | | todo | AI | T-020 | | | |
+| T-022 | w | feat | P3 | | | todo | AI | T-020, T-020 | | | |
+| T-023 | w | feat | P3 | | | todo | AI | [T-020](x.md) | | | |
+| T-024 | w | feat | P3 | | | todo | AI | T-020; T-090 | | | |
+| T-030 | frees 3 | feat | P2 | | 2026-10-01 | todo | AI | | | | |
+| T-031 | w | feat | P3 | | | todo | AI | T-030 | | | |
+| T-032 | w | feat | P3 | | | todo | AI | T-030 | | | |
+| T-033 | w | feat | P3 | | | todo | AI | T-030 | | | |'
+is "$(order)" 'T-012 T-011 T-009 T-010 T-020 T-030' 'tie-breaks'
+is "$(next --tsv | awk -F'\t' '$2 == "T-020" || $2 == "T-030" { printf "%s/%s ", $4, $8 }')" '26/4 26/3 ' 'unblock points stop at 6'
+has "$(next)" 'ahead of T-011 because: same score, but it is due first (2026-11-01)'
+
+# Everything that can't start, with its reason. Nothing else is ranked.
+cat > docs/decision-register.md <<'MD'
+| ID | Decision | Status |
+|---|---|---|
+| D-001 | x | Accepted |
+| D-002 | y | **Proposed** |
+| D-003 | z | Amended 2026-01-01 |
+MD
+git branch feat/T-007-elsewhere
+tracker _none_ '| T-001 | ok | feat | P3 | | | todo | Both | T-090, D-001, D-003, from 2026-06-10, machine: Linux | | | |
+| T-002 | blocked | feat | P0 | | | blocked (on a client) | AI | | | | |
+| T-003 | needs task | feat | P0 | | | todo | AI | T-001 | | | |
+| T-004 | needs decision | feat | P0 | | | todo | AI | D-002 | | | |
+| T-005 | needs unknown | feat | P0 | | | todo | AI | T-777 | | | |
+| T-006 | column claim | feat | P0 | | | in progress | AI | | `feat/other` | | |
+| T-007 | git claim | feat | P0 | | | todo | AI | | | | |
+| T-008 | review | feat | P0 | | | review | AI | | | | |
+| T-009 | owner test | feat | P0 | | | owner-test | AI | | | | |
+| T-010 | owner | feat | P0 | | | todo | Owner | | | | |
+| T-011 | later | feat | P0 | | | todo | AI | from 2026-06-11 | | | |
+| T-012 | machine | feat | P0 | | | todo | AI | machine: macos | | | |
+| T-013 | free text | feat | P0 | | | todo | AI | an API key | | | |
+| T-014 | odd status | feat | P0 | | | paused | AI | | | | |
+| T-015 | pipe \| in [a link](x.md) | feat | P0 | | | todo | Owner | | | | |'
+is "$(order)" 'T-001' 'exclusions'
+out="$(next)"
+has "$out" 'Next: T-001 ok [needs you too]'
+has "$out" 'T-002 blocked: marked blocked (on a client)'; has "$out" 'T-003 needs task: needs T-001'
+has "$out" 'needs D-002 (proposed)'; has "$out" 'needs T-777, which is not in the tracker'
+has "$out" 'claimed by branch feat/other (not in this clone)'; has "$out" 'T-007 git claim: claimed by branch feat/T-007-elsewhere'
+has "$out" 'in review'; has "$out" 'waiting for the owner to test it'; has "$out" 'only the owner can do it'
+has "$out" 'starts from 2026-06-11'; has "$out" 'needs machine macos'; has "$out" 'needs an API key'
+has "$out" 'unknown status: paused'; has "$out" 'T-015 pipe | in a link:'; hasnt "$out" 'T-095'
+is "$(state T-006) $(state T-008) $(state T-011) $(state T-012) $(state T-014)" 'claimed waiting-owner not-yet other-machine unknown-status' 'states'
+next --tsv | awk -F'\t' 'NF != 15 { exit 1 }' || fail 'every TSV line has 15 fields'
+
+# Asking for one task: 0 can start, 3 can't, 1 no such task.
+next T-001 >/dev/null
+rc=0; out="$(next T-003)" || rc=$?; is "$rc" 3 'exit code for a task that cannot start'; has "$out" 'cannot start: needs T-001'
+rc=0; next T-090 >/dev/null || rc=$?; is "$rc" 1 'exit code for a done task'
+
+# Pin: on top, but not when it can't start, and a stale pin is reported.
+rows='| T-001 | a | feat | P0 | now | | todo | AI | | | | |
+| T-002 | b | feat | P3 | | | todo | AI | | | | |
+| T-003 | c | feat | P3 | | | blocked | AI | T-090 | | | |'
+tracker T-002 "$rows"; is "$(order)" 'T-002 T-001' 'pin'; has "$(next)" 'because: it is pinned'
+tracker '`T-003`' "$rows"; is "$(order)" 'T-001 T-002' 'a blocked pin'
+out="$(next)"; has "$out" 'the pinned task T-003 cannot start: marked blocked'; has "$out" 'T-003 is marked blocked, but everything under Needs is met'
+tracker T-090 "$rows"; has "$(next)" 'the pinned task T-090 is done'
+
+# The branch you're on is your own claim, and comes before the pin.
+tracker T-001 "$rows"
+git switch -qc feat/T-002-mine
+is "$(order)" 'T-002 T-001' 'own branch'; has "$(next)" 'because: you are on its branch'
+out="$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/task-reminder.sh)"
+has "$out" 'Current task: T-002 (branch feat/T-002-mine)'; is "$(wc -l <<<"$out" | tr -d ' ')" 1 'one-line reminder'
+git switch -q main
+is "$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/task-reminder.sh)" '' 'no reminder off a task branch'
+has "$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/session-start.sh)" 'Next: T-001 a'
+
+git branch -q -D feat/T-002-mine feat/T-007-elsewhere
+
+# Nothing can start; no open tasks; no git.
+tracker _none_ '| T-001 | a | feat | P0 | | | review | AI | | | | |'; has "$(next)" 'Nothing can start now.'
+tracker _none_ ''; has "$(next)" 'No open tasks'
+mkdir -p "$tmp/plain/docs"; tracker _none_ "$rows"; cp docs/tracker.md "$tmp/plain/docs/"
+has "$(next --root "$tmp/plain" --brief)" 'Next: T-001 a'
+
+# A tracker without the new columns still ranks (missing urgency = whenever).
+cat > docs/tracker.md <<'MD'
+## Active
+
+| ID | Item | Type | Pri | Status | Who | Link | Notes |
+|---|---|---|---|---|---|---|---|
+| T-001 | a | feat | P2 | todo | AI | | |
+| **T-002** | b | feat | P1 | in progress | AI | | |
+| T-003 | c | feat | P0 | blocked | AI | | |
+| T-004 | d | feat | | todo | AI | | |
+
+## Done
+MD
+is "$(order)" 'T-002 T-001 T-004' 'old tracker'
+has "$(next)" 'T-004 has no priority; counted as P3'
+
+# Archiving: the files move, links to and from them are fixed, the row goes to Done.
+git checkout -q -- docs
+tracker T-005 '| T-005 | Import \| export | feat | P1 | | | review | AI | | | [plan](phases/T-005-import-plan.md) | |
+| T-006 | Next | feat | P1 | | | todo | AI | T-005 | | | see [note](tasks/T-005.md#why) |'
+cat > docs/tasks/T-005.md <<'MD'
+# T-005
+[plan](../phases/T-005-import-plan.md) · [other](T-006.md) · [tracker](../tracker.md) · [web](https://example.com/docs/tasks/T-005.md)
+MD
+echo '[note](../tasks/T-005.md) [phases](README.md) [shared](02-big.md#x)' > docs/phases/T-005-import-plan.md
+echo 'shared' > docs/phases/02-big.md
+echo '# T-006, after `docs/tasks/T-005.md`, not docs/tasks/T-005.md.bak-1 [x](T-005.md)' > docs/tasks/T-006.md
+printf '\nSee [the plan](../docs/phases/T-005-import-plan.md "title").\n\n[ref]: ../docs/tasks/T-005.md\n' >> context/gotchas.md
+printf '[plan](docs/phases/T-005-import-plan.md)' > NOTES.md
+git add -A && git commit -qm tasks
+before="$(git status --porcelain)"
+if bash scripts/archive.sh T-999 '#1' >/dev/null 2>&1; then fail 'archiving an unknown task should fail'; fi
+is "$(git status --porcelain)" "$before" 'a failed archive changes nothing'
+limit bash scripts/archive.sh T-005 '#34' --date 2026-06-10 >/dev/null
+[ -f docs/archive/T-005.md ] && [ -f docs/archive/T-005-import-plan.md ] || fail 'files not archived'
+[ ! -e docs/tasks/T-005.md ] && [ ! -e docs/phases/T-005-import-plan.md ] || fail 'files left behind'
+is "$(tail -n 1 docs/tracker.md)" '| T-005 | Import \| export | 2026-06-10 | #34 · [note](archive/T-005.md) · [plan](archive/T-005-import-plan.md) |' 'Done row'
+is "$(grep -c '^| T-005 ' docs/tracker.md)" 1 'one row left'
+has "$(cat docs/tracker.md)" '**Pin:** _none_'; has "$(cat docs/tracker.md)" '[note](archive/T-005.md#why)'
+is "$(sed -n 2p docs/archive/T-005.md)" '[plan](T-005-import-plan.md) · [other](../tasks/T-006.md) · [tracker](../tracker.md) · [web](https://example.com/docs/tasks/T-005.md)' 'links in the note'
+is "$(cat docs/archive/T-005-import-plan.md)" '[note](T-005.md) [phases](../phases/README.md) [shared](../phases/02-big.md#x)' 'links in the plan'
+has "$(cat docs/tasks/T-006.md)" 'after `docs/archive/T-005.md`'; has "$(cat docs/tasks/T-006.md)" '[x](../archive/T-005.md)'
+has "$(cat context/gotchas.md)" '(../docs/archive/T-005-import-plan.md "title")'; has "$(cat context/gotchas.md)" '[ref]: ../docs/archive/T-005.md'
+is "$(cat NOTES.md)" '[plan](docs/archive/T-005-import-plan.md)' 'links in a root file'
+is "$(order)" 'T-006' 'archiving frees the task that needed it'
+bash scripts/check-context.sh >/dev/null || fail 'check-context after archiving'
+
+# Each new check fails when it should.
+check_fails() { local out; if out="$(bash scripts/check-context.sh)"; then fail "check-context should fail: $1"; fi; has "$out" "$1"; }
+git add -A && git commit -qm archived
+sed 's/| todo | AI | T-005/| paused | AI | T-005/' docs/tracker.md > "$tmp/t" && cp "$tmp/t" docs/tracker.md
+check_fails 'FAIL: T-006 has an unknown status: paused'
+sed 's/| paused | AI | T-005/| done | AI | T-005/' "$tmp/t" > docs/tracker.md
+check_fails 'FAIL: T-006 is done but still under Active'
+git checkout -q -- docs
+head -c 8192 /dev/zero | tr '\0' x > docs/tasks/T-006.md
+bash scripts/check-context.sh >/dev/null || fail 'a note of exactly 8 KB should pass'
+echo x >> docs/tasks/T-006.md; check_fails 'docs/tasks/T-006.md is 8194 bytes'
+git checkout -q -- docs
+head -c 8192 /dev/zero | tr '\0' x >> context/SESSION-HANDOFF.md; check_fails 'context/SESSION-HANDOFF.md is'
+git checkout -q -- context
+
+# This repo runs on its own kit: shared files at the root match the template.
+for d in scripts .claude/commands .claude/hooks docs/process docs/templates docs/tasks/README.md docs/archive/README.md docs/session-notes/README.md docs/phases/README.md; do
+  while IFS= read -r f; do
+    cmp -s "$root/skills/new-project/template/$f" "$root/$f" || fail "$f differs between the repo root and the template"
+  done < <(cd "$root/skills/new-project/template" && find "$d" -type f)
+done
+
+echo "tasks: all good"

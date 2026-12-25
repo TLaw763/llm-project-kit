@@ -1,41 +1,20 @@
 # Session handoff
 
-**Last updated:** {{DATE}} · **Latest session:** _none yet_
+**Last updated:** {{DATE}}
 
 > Rules for this file (assistant):
-> - **First thing next session** always holds concrete, ordered steps (file, command, decision), never "continue the work".
-> - Session blocks go newest first. Keep only the latest **two** here; move older ones to `docs/session-notes/YYYY-MM-DD-<topic>.md` and add a link under **Archive**.
-> - Use absolute dates, PR numbers and commit SHAs. Record the owner's decisions in their own words (short quotes) *and* in the decision register.
-> - Mark each item as **verified**, **not verified (why)** or **not done**.
+> - A short summary of the **project** for whoever comes next, whatever their task. Rewrite it; it isn't a log. Limit: 8 KB.
+> - Where a **task** stands goes in `docs/tasks/T-NNN.md`. What's next comes from `bash scripts/next-task.sh`. Don't repeat either here.
+> - Use absolute dates, PR numbers and commit SHAs. The owner's decisions go in the decision register, in their words.
 
 ## First thing next session
 
-1. Run the bootstrap session (Claude Code: `/bootstrap`; other tools: follow `docs/process/bootstrap.md`).
+1. Say "pick up" (Claude Code: `/pickup`). `bash scripts/next-task.sh` names the task; in a new project that's T-001, the bootstrap session (`docs/process/bootstrap.md`).
 
-## Sessions
+<!-- Add a step here only if every session must do or know it before picking a task, e.g. "main is red: see PR #12". Remove it when it's no longer true. -->
 
-<!-- Copy this block to the top of this section at the end of each session.
-
-### YYYY-MM-DD: <topic> (<machine>)
-
-**Shipped**
-- PR #N `<title>`: merged `<sha>` / open, waiting for review / draft
-
-**Verified**
-- <what ran and its result, e.g. "Build and typecheck clean; 14/14 unit tests passed">
-
-**Not verified**
-- <what didn't run and why, e.g. "Not checked on a phone: the owner will test tomorrow, checklist in PR #N">
-
-**Owner decisions** (also in the register)
-- D-0NN: "<owner's words>"
-
-**Open / next**
-- <items, with T-ids>
-
--->
-
-_No sessions yet._
+## Where the project stands
+- The kit is installed; the project isn't defined yet.
 
 ## Archive
 - _none yet_
