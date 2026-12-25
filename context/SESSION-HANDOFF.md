@@ -1,6 +1,6 @@
 # Session handoff
 
-**Last updated:** 2026-12-13 · **Latest session:** _none yet_
+**Last updated:** 2026-12-25 · **Latest session:** kit review and plan for one-outcome sessions
 
 > Rules for this file (assistant):
 > - **First thing next session** always holds concrete, ordered steps (file, command, decision), never "continue the work".
@@ -10,8 +10,8 @@
 
 ## First thing next session
 
-1. Check open PRs: `gh pr list -R TLaw763/llm-project-kit`.
-2. Pick the next item from `docs/tracker.md`, or fixes reported from projects using the kit.
+1. T-004: read [the plan](../docs/phases/T-004-one-outcome-sessions-plan.md). Confirm "Proposed details" with the owner, then build it on `feat/T-004-one-outcome-sessions`.
+2. Stop when T-004's PR is ready. T-005 to T-007 are separate sessions, in that order.
 
 ## Sessions
 
@@ -35,6 +35,23 @@
 - <items, with T-ids>
 
 -->
+
+### 2026-12-25: kit review and plan (MacBook, Zorin)
+
+**Shipped**
+- Branch `docs/T-004-plan`: plan, tracker items T-004 to T-009, decisions D-008 to D-011. No code.
+
+**Verified**
+- `bash tests/smoke.sh` passes on the current code. The dashboard builds against nine real kit projects.
+
+**Not verified**
+- T-009 comes from reading the permission rules, not from trying the push.
+
+**Owner decisions**
+- D-008 to D-011.
+
+**Open / next**
+- T-004.
 
 ### 2026-12-13: project kit adopted
 

@@ -20,6 +20,12 @@ Every work item lives here. The handoff points to items by ID and doesn't repeat
 | T-001 | Server-hosted hub built with `dashboard/build.py` | feat | P1 | todo | AI | D-006 | Lives in its own private repo; this repo only gets fixes it needs |
 | T-002 | Registry: a column or flag for "tracked, not on the kit" | feat | P3 | todo | AI | D-005 | The dashboard reads the files today |
 | T-003 | Test on macOS (bash 3.2, BSD tools) | test | P2 | todo | Owner | | |
+| T-004 | One-outcome sessions, task notes, ranking script, archiving | feat | P1 | todo | AI | [plan](phases/T-004-one-outcome-sessions-plan.md), D-008, D-009, D-010 | Step 1. Start here |
+| T-005 | Update command: record the kit version in each project, bring adopted projects up to date, convert their trackers | feat | P1 | blocked | AI | | Step 2. After T-004. Never overwrite a project's own edits; unknown statuses need mapping |
+| T-006 | Reassess: `docs/process/reassess.md` and `/reassess`, suggested by pickup | feat | P1 | blocked | AI | D-011 | Step 3. After T-004. Suggest it when: more than 3 tasks are "now"; more than half of open tasks are P0/P1; rank 1 was decided by task number only; a phase just finished; an open task is untouched for 30 days. Output: one table (raise, lower, split, merge, park, drop, with reasons), approved once by the owner |
+| T-007 | Dashboard: "All tasks" across projects with filters, "Next up" per project, reassess warning, button that copies the reassess prompt | feat | P1 | blocked | AI | D-006, D-011 | Step 4. After T-004 and T-006. Stays static and read-only |
+| T-008 | Make the new-project skill available to Codex | feat | P2 | todo | AI | | The plugin and its offer are Claude Code only today |
+| T-009 | Permissions: `git push -u origin` is allowed for any branch, so `git push -u origin main` skips the "ask" rule | fix | P2 | todo | AI | | Template and this repo |
 
 ## Inbox / ideas
 
