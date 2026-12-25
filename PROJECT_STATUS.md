@@ -23,7 +23,7 @@ Once T-004 is merged and archived:
 3. T-001: server-hosted hub
 
 ## Waiting on the owner
-- T-004: the manual checklist in its PR, then the merge
+- T-004: the manual checklist in PR #9, then the merge
 
 ## Known risks
 - The improver calls `claude -p` in the background: a Claude Code CLI change can break it silently (it logs to `reflect.log`).
