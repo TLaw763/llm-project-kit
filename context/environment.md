@@ -13,6 +13,14 @@ The assistant fills this in during the bootstrap session with read-only version 
 | Shell tools | bash, git, gh, python3, node (for the media script only) | 2026-12-13 |
 | shellcheck | not installed locally; CI runs it | 2026-12-13 |
 
+## Machine: iMac server
+
+| Item | Value | Checked |
+|---|---|---|
+| Plugin | 1.3.0, user scope; updated by the owner | 2026-12-25 |
+| Tests | `tests/smoke.sh` from the marketplace clone: `smoke: all good` (run by the owner) | 2026-12-25 |
+| Operating system | not confirmed; the shell prompt looks like Linux, so this doesn't count as the macOS test (T-003). `uname -s` settles it | 2026-12-25 |
+
 ## Commands
 
 | What | Command | Notes |

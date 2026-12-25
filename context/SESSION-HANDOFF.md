@@ -14,7 +14,7 @@
 <!-- Add a step here only if every session must do or know it before picking a task, e.g. "main is red: see PR #12". Remove it when it's no longer true. -->
 
 ## Where the project stands
-- 1.3.0 is released (one outcome per session, task notes, ranking, archiving; #9, `b640852`). The owner installed it on the iMac on 2026-12-25. PR #9's manual checklist and the macOS test run (T-003) have no reported result yet.
+- 1.3.0 is released (one outcome per session, task notes, ranking, archiving; #9, `b640852`). The owner installed it on the iMac on 2026-12-25. The smoke tests pass there, but it may run Linux, so T-003 (macOS) stays open. PR #9's manual checklist has no reported result yet.
 - The owner's order: T-005 (update command), T-006 (reassess), T-007 (dashboard), one session each.
 - Projects already on the kit keep their own copies of its files and don't change until T-005.
 - Files under `skills/new-project/template/` have a copy at the repo root. Change both.
