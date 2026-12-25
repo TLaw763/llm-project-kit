@@ -107,10 +107,11 @@ PY
 out="$(bash "$kit/registry.sh" status)"
 grep -q 'Next: T-001 Bootstrap session' <<<"$out"
 
-# Ranking, archiving, tracker checks and task hooks.
-bash "$root/tests/tasks.sh"
-
-# Updating projects from older releases.
-bash "$root/tests/update.sh"
+# Ranking, archiving, tracker checks and task hooks; and updating projects from older releases.
+# They share nothing, so they run at the same time.
+bash "$root/tests/tasks.sh" & tasks=$!
+bash "$root/tests/update.sh" & update=$!
+failed=0; wait $tasks || failed=1; wait $update || failed=1
+[ $failed -eq 0 ] || exit 1
 
 echo "smoke: all good"
