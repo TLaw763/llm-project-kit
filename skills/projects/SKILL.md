@@ -11,7 +11,7 @@ The registry script is in the sibling `new-project` skill: `<this skill's base d
 
 ## Overview ("what's going on", "what's outstanding")
 
-1. Run `bash <registry.sh> status --fetch` (drop `--fetch` if the network is slow or offline). It prints, per project: last updated, status, phase, the first lines of "First thing next session", git branch, uncommitted files, ahead/behind, and open PRs.
+1. Run `bash <registry.sh> status --fetch` (drop `--fetch` if the network is slow or offline). It prints, per project: last updated, status, phase, the next task (ranked by the kit's `next-task.sh`), the first lines of "First thing next session", git branch, uncommitted files, ahead/behind, and open PRs.
 2. For projects where something needs the owner, read the "Waiting on the owner" section of their `PROJECT_STATUS.md` and the tracker rows marked `Owner`.
 3. Reply grouped like this, one line per item, and keep it short:
    - **Needs you:** decisions, PR reviews or merges, manual tests, dated items, across all projects. Most blocking first.

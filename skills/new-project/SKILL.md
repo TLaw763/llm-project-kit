@@ -44,7 +44,7 @@ Then handle what it skipped:
 - **CLAUDE.md existed:** add `@AGENTS.md` as its first line (tell the owner; their existing content stays below it).
 - **.gitignore existed:** make sure it ignores `.env`, `.env.*` (except `.env.example`) and `.claude/settings.local.json`. Add the missing lines only.
 - **README.md existed:** leave it. Add a one-line pointer to `PROJECT_STATUS.md` only if the owner agrees.
-- **Anything else that existed** (`docs/architecture.md`, `.github/pull_request_template.md`, `.claude/settings.json`…): compare, and propose a merge to the owner instead of overwriting. For `.claude/settings.json`, merge the `permissions` lists and the `SessionStart` hook.
+- **Anything else that existed** (`docs/architecture.md`, `.github/pull_request_template.md`, `.claude/settings.json`…): compare, and propose a merge to the owner instead of overwriting. For `.claude/settings.json`, merge the `permissions` lists and the `SessionStart` and `UserPromptSubmit` hooks.
 
 Read `.claude/settings.json` and adjust the allow list to the project's stack (for example `Bash(npm test:*)`, `Bash(pnpm:*)`, `Bash(pytest:*)`, `Bash(cargo test:*)`). Keep the `ask` and `deny` lists.
 
@@ -70,7 +70,7 @@ The registry is per machine (paths differ). On another machine, register the pro
 
 ## 5. Bootstrap session
 
-Ask whether to run it now (about an hour; it can stop and resume from git) or later. If later, the handoff's "First thing next session" already points to it, so a later "pick up where we left off" starts there.
+Ask whether to run it now (about an hour; it can stop and resume from git) or later. If later, T-001 in the tracker is the bootstrap, so a later "pick up where we left off" starts there.
 
 Run it by following the project's own `docs/process/bootstrap.md` (scaffolded in step 2), so the project doesn't depend on this plugin. For **adopt**, its "existing codebase" note applies at every step: read the code, docs, history and backlog first, draft from them, and ask only to confirm or correct.
 
@@ -86,7 +86,7 @@ On yes, run it with `enable`. On no, leave it; the assistant still adds lessons 
 
 ## 7. Check it worked
 
-The last section of `docs/process/bootstrap.md` covers this: a fresh session told only "pick up where we left off" should report the phase, last thing done, what's in flight, what needs the owner and the next step.
+The last section of `docs/process/bootstrap.md` covers this: a fresh session told only "pick up where we left off" should report the phase, last thing done, what's in flight, what needs the owner and exactly one next task.
 
 ## Rules while doing this
 

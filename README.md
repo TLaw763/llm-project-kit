@@ -51,23 +51,28 @@ AGENTS.md                  the assistant's operating manual (any tool reads it)
 CLAUDE.md                  Claude Code entry point → imports AGENTS.md
 PROJECT_STATUS.md          one-screen status, always current
 context/
-  SESSION-HANDOFF.md       latest two sessions + "first thing next session"
+  SESSION-HANDOFF.md       short project summary for every session
   working-rules.md         standing rules from you, in your words, with dates
   environment.md           machine facts and commands (never secrets)
   gotchas.md               traps already hit once
   lessons.md               how to work on this project, learned with evidence (improver or wrap-up)
 docs/
   decision-register.md     D-001… every decision: options, choice, your words, consequences
-  tracker.md               T-001… every work item
+  tracker.md               T-001… every work item, with priority, urgency and what it needs
+  tasks/                   one note per open task: where it stands, next step
+  archive/                 finished tasks' notes and plans, old handoffs
   product-scope.md         what it is, and what it is not
   architecture.md · roadmap.md · phases/ · adrs/
   handover/                docs for whoever takes it over, plus the clean-room check
-  session-notes/           archived handoffs and incident notes
+  session-notes/           incident notes and investigations
   process/                 bootstrap, decisions, git workflow, testing, communication style
-  templates/               slice plan, manual check, phase gate, session note, handover check
+  templates/               task note, slice plan, manual check, phase gate, session note, handover check
 inbox/                     dump scattered notes here for the bootstrap session to sort
-scripts/check-context.sh   checks the context files are consistent (CI runs it)
-.claude/                   permissions, the session-start briefing hook, slash commands
+scripts/
+  next-task.sh             works out the one next task from the tracker
+  archive.sh               archives a finished task and fixes the links
+  check-context.sh         checks the context files are consistent (CI runs it)
+.claude/                   permissions, the briefing and task-reminder hooks, slash commands
 .github/                   PR template and CI
 ```
 
@@ -77,12 +82,18 @@ Each project is self-contained: the slash commands and the session-start hook li
 
 | You say | The assistant does |
 |---|---|
-| "Pick up where we left off" / `/pickup` | Reads the context files, checks git and PRs, and tells you where things stand and what it recommends next, in about 10 lines |
-| "What's next?" / `/whats-next` | The top 3 tracker items that can start now, and what's blocked |
+| "Pick up where we left off" / `/pickup` | Checks git and PRs, takes the one task that ranks first, reads its note and tells you where it stands and why it won, in about 10 lines. `/pickup T-012` takes that task instead |
+| "What's next?" / `/whats-next` | The top 3 tracker items that can start now, why, and what's blocked. "Do T-012 next" pins a task to the top |
 | "What needs my attention?" / `/attention` | Only what's waiting on you: decisions, reviews, manual checks, merges, deadlines |
 | "Let's decide X" / `/decide` | Options with what each results in and its cost to reverse, a recommendation, then records your choice in your words |
 | "Get it ready" / `/ready` | Branch, build, test, self-review and a PR with evidence. **It doesn't merge until you say so** |
-| "Wrap up" / `/wrap-up` | Updates the handoff, tracker, decisions and status, then commits and pushes |
+| "Wrap up" / `/wrap-up` | Updates the task's note, tracker, decisions and status (or archives a finished task), then commits and pushes |
+
+### One outcome per session
+
+Each session works on one task until it's done, including tests, fixes, review and merge. When something else comes up, the assistant logs it in the tracker and asks whether to open a new session for it. "Stay here" overrides that. In Claude Code, a small hook repeats the current task with each prompt, taken from the branch name (`feat/T-012-csv-import`).
+
+`bash scripts/next-task.sh` picks the next task. It drops everything that can't start (blocked, claimed by another branch, waiting on you, not due to start, on another machine) and scores the rest by priority, urgency, due date and how much each one unblocks. The same tracker always gives the same single answer, and it says why.
 
 ## What the assistant will and won't do on its own
 
@@ -100,7 +111,7 @@ These come from running a multi-repo project this way for months:
 
 1. **One source of truth per kind of fact.** Decisions go in the register and work items in the tracker. Neither is repeated across five files.
 2. **Record decisions in the owner's words, with the date.** A quote settles arguments later; a summary alone doesn't.
-3. **Keep the handoff short.** The latest two sessions and the next steps. Older sessions are archived. A handoff that grows to 60 KB stops being read properly, and `check-context.sh` fails the build before that happens.
+3. **Keep the notes short.** A session reads one project summary and one task's note, 8 KB each at most. Finished ones are archived. A handoff that grows to 60 KB stops being read properly, and `check-context.sh` fails the build before that happens.
 4. **Use absolute dates and exact references.** `2026-11-13`, `PR #12`, commit `a1b2c3d`. Never "yesterday" or "the last PR".
 5. **Commands must be copy-pasteable,** one short line each. No `<placeholders>`. Say which machine and which shell.
 6. **Say what's verified and what isn't.** "Built and unit-tested; not yet checked on a phone" is a complete, honest status.

@@ -12,4 +12,4 @@ _How to install, run and test it. Filled in once the stack is chosen (see `conte
 
 ## Working on this project
 
-This repo runs on a project system for long-running work with an AI assistant: [AGENTS.md](AGENTS.md) is the assistant's operating manual, decisions are in [docs/decision-register.md](docs/decision-register.md), work items in [docs/tracker.md](docs/tracker.md), and the latest session's notes in [context/SESSION-HANDOFF.md](context/SESSION-HANDOFF.md). Open a session in this folder and say "pick up where we left off".
+This repo runs on a project system for long-running work with an AI assistant: [AGENTS.md](AGENTS.md) is the assistant's operating manual, decisions are in [docs/decision-register.md](docs/decision-register.md), work items in [docs/tracker.md](docs/tracker.md), notes on open tasks in [docs/tasks/](docs/tasks/README.md), and a short project summary in [context/SESSION-HANDOFF.md](context/SESSION-HANDOFF.md). Open a session in this folder and say "pick up where we left off".

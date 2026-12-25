@@ -1,57 +1,23 @@
 # Session handoff
 
-**Last updated:** 2026-12-13 · **Latest session:** _none yet_
+**Last updated:** 2026-12-25
 
 > Rules for this file (assistant):
-> - **First thing next session** always holds concrete, ordered steps (file, command, decision), never "continue the work".
-> - Session blocks go newest first. Keep only the latest **two** here; move older ones to `docs/session-notes/YYYY-MM-DD-<topic>.md` and add a link under **Archive**.
-> - Use absolute dates, PR numbers and commit SHAs. Record the owner's decisions in their own words (short quotes) *and* in the decision register.
-> - Mark each item as **verified**, **not verified (why)** or **not done**.
+> - A short summary of the **project** for whoever comes next, whatever their task. Rewrite it; it isn't a log. Limit: 8 KB.
+> - Where a **task** stands goes in `docs/tasks/T-NNN.md`. What's next comes from `bash scripts/next-task.sh`. Don't repeat either here.
+> - Use absolute dates, PR numbers and commit SHAs. The owner's decisions go in the decision register, in their words.
 
 ## First thing next session
 
-1. Check open PRs: `gh pr list -R TLaw763/llm-project-kit`.
-2. Pick the next item from `docs/tracker.md`, or fixes reported from projects using the kit.
+1. Say "pick up" (Claude Code: `/pickup`). `bash scripts/next-task.sh` names the task.
 
-## Sessions
+<!-- Add a step here only if every session must do or know it before picking a task, e.g. "main is red: see PR #12". Remove it when it's no longer true. -->
 
-<!-- Copy this block to the top of this section at the end of each session.
-
-### YYYY-MM-DD: <topic> (<machine>)
-
-**Shipped**
-- PR #N `<title>`: merged `<sha>` / open, waiting for review / draft
-
-**Verified**
-- <what ran and its result, e.g. "Build and typecheck clean; 14/14 unit tests passed">
-
-**Not verified**
-- <what didn't run and why, e.g. "Not checked on a phone: the owner will test tomorrow, checklist in PR #N">
-
-**Owner decisions** (also in the register)
-- D-0NN: "<owner's words>"
-
-**Open / next**
-- <items, with T-ids>
-
--->
-
-### 2026-12-13: project kit adopted
-
-**Shipped**
-- Branch `docs/project-kit`: the kit applied to itself (dogfooding).
-
-**Verified**
-- `bash scripts/check-context.sh` passes.
-
-**Not verified**
-- No code changed.
-
-**Owner decisions**
-- Put the repo on the project kit (2026-12-13).
-
-**Open / next**
-- See the tracker.
+## Where the project stands
+- 1.2.1 is released. 1.3.0 (T-004: one outcome per session, task notes, ranking, archiving) is in PR #9.
+- The owner's order after T-004: T-005 (update command), T-006 (reassess), T-007 (dashboard), one session each.
+- Projects already on the kit keep their own copies of its files and don't change until T-005.
+- Files under `skills/new-project/template/` have a copy at the repo root. Change both.
 
 ## Archive
-- _none yet_
+- [Sessions of 2026-12-13 and 2026-12-25 (kit adopted, T-004 planned)](../docs/archive/2026-12-25-handoff.md)

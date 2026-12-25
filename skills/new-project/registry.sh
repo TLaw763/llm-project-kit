@@ -12,6 +12,7 @@
 # Override the location with PROJECT_KIT_REGISTRY.
 set -uo pipefail
 
+here="$(cd "$(dirname "$0")" && pwd)"
 reg="${PROJECT_KIT_REGISTRY:-$HOME/.claude/project-kit/projects.md}"
 
 init() {
@@ -65,12 +66,14 @@ case "${1:-}" in
           grep -m1 '^| \*\*Status\*\*' PROJECT_STATUS.md | sed 's/^/  /'
           grep -m1 '^| \*\*Phase\*\*' PROJECT_STATUS.md | sed 's/^/  /'
         }
+        # Fetch first: the next task depends on which branches exist.
+        if [ $fetch -eq 1 ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git fetch -q 2>/dev/null; fi
+        [ -f docs/tracker.md ] && bash "$here/template/scripts/next-task.sh" --root . --brief 2>/dev/null | head -n 1 | cut -c1-200 | sed 's/^/  /'
         [ -f context/SESSION-HANDOFF.md ] && {
           echo "  first thing next session:"
           awk '/^## First thing next session/{p=1; next} /^## /{if(p) exit} p && NF' context/SESSION-HANDOFF.md | head -n 3 | cut -c1-200 | sed 's/^/    /'
         }
         if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-          [ $fetch -eq 1 ] && git fetch -q 2>/dev/null
           br="$(git branch --show-current)"
           dirty="$(git status --porcelain | wc -l | tr -d ' ')"
           track="$(git rev-list --left-right --count "HEAD...@{upstream}" 2>/dev/null | awk '{print "ahead " $1 ", behind " $2}')"
