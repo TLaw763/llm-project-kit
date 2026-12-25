@@ -32,7 +32,7 @@ If this skill started because a conversation turned into planning a new project 
 
 Default folder: the current working directory if the owner is in the project, otherwise ask where it should live (suggest the folder their other projects sit in). Default name: the folder name. Ask only what you can't infer.
 
-If the folder already has `AGENTS.md` **and** `context/SESSION-HANDOFF.md`, it's already on the kit: skip to step 4 (register) and tell the owner.
+If the folder already has `AGENTS.md` **and** `context/SESSION-HANDOFF.md`, it's already on the kit: skip to step 4 (register) and tell the owner. If `registry.sh status` shows an older kit version, offer the `update-project` skill; don't scaffold over it.
 
 ## 2. Scaffold
 

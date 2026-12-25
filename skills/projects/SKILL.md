@@ -11,12 +11,12 @@ The registry script is in the sibling `new-project` skill: `<this skill's base d
 
 ## Overview ("what's going on", "what's outstanding")
 
-1. Run `bash <registry.sh> status --fetch` (drop `--fetch` if the network is slow or offline). It prints, per project: last updated, status, phase, the next task (ranked by the kit's `next-task.sh`), the first lines of "First thing next session", git branch, uncommitted files, ahead/behind, and open PRs.
+1. Run `bash <registry.sh> status --fetch` (drop `--fetch` if the network is slow or offline). It prints, per project: last updated, status, phase, kit version, the next task (ranked by the kit's `next-task.sh`), the first lines of "First thing next session", git branch, uncommitted files, ahead/behind, and open PRs.
 2. For projects where something needs the owner, read the "Waiting on the owner" section of their `PROJECT_STATUS.md` and the tracker rows marked `Owner`.
 3. Reply grouped like this, one line per item, and keep it short:
    - **Needs you:** decisions, PR reviews or merges, manual tests, dated items, across all projects. Most blocking first.
    - **Ready for me:** the next step in each project that the assistant can do alone.
-   - **Stale or drifting:** handoffs older than about two weeks, local `main` behind, uncommitted work, folders missing on this machine.
+   - **Stale or drifting:** handoffs older than about two weeks, local `main` behind, uncommitted work, folders missing on this machine, kit version older than the installed one (the `update-project` skill updates it).
    - **Recommendation:** which project to work on next, and why (one line).
 4. Don't change any project from here. To work on one, the owner opens a session in its folder (or you `cd` there when they say go) and runs "pick up where we left off".
 

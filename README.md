@@ -26,6 +26,7 @@ In Claude Code:
 | Skill | Say | It does |
 |---|---|---|
 | `new-project` | "Start a new project called …" / "Set up the project kit in this repo", or just start planning a new app, platform or rebuild | Copies the project system into a new or existing folder (never overwrites a file), sets up git and, if you say yes, a private GitHub repo, registers the project, then runs the bootstrap session: machine check, interview, inbox sort, starter decisions, roadmap and first tracker items. On an existing repo it reads the code, docs and history first and asks you only to confirm. |
+| `update-project` | "Update this project to the latest kit" / "Update all my projects" | Brings a project that is already on the kit up to the installed version, on a branch with a PR. Your own edits to the kit's files stay. |
 | `projects` | "What's going on across my projects?" / "What's ready or outstanding?" | Reads every registered project's status, handoff, git state and open PRs, then answers in four groups: what needs you, what the assistant can do next, what's stale, and which project to work on. |
 
 ### It starts by itself when a project starts
@@ -40,6 +41,17 @@ An optional loop that learns how you like to work, after the improver idea in Go
 
 `new-project` adds each project to `~/.claude/project-kit/projects.md`, one table row per project (name, folder, repo, one line). With your OK it adds `@~/.claude/project-kit/projects.md` to `~/.claude/CLAUDE.md`, so every Claude session, in any folder, knows which projects exist and where their state lives. The registry is per machine, since paths differ; register a project again after cloning it somewhere else.
 
+### Updating projects to a newer kit
+
+A project keeps its own copy of the kit's files, so updating the plugin doesn't change it. After a plugin update (`claude plugin marketplace update llm-project-kit`, then `claude plugin update project-kit@llm-project-kit`), open a session and say "update this project to the latest kit". It:
+
+- compares each kit file with every released version. Files you never edited are replaced; edited ones get the kit's changes merged in, and your edits stay. If both changed the same lines, the assistant resolves it and lists it in the PR;
+- adds the tracker's newer columns, keeps every row, and asks you about statuses the kit doesn't know;
+- archives the old handoff word for word and writes the short summary that replaced it;
+- records the version in `.project-kit`.
+
+Everything happens in a separate worktree, on a branch made from `main`, so your folder and unfinished work aren't touched. You review and merge the PR. A project on GitHub is updated once; other machines pull it. To only look: `python3 skills/update-project/update.py plan --all` writes nothing.
+
 ### Dashboard: every project on one page
 
 `bash dashboard/dashboard.sh serve` builds a static page from the registry and serves it on `http://127.0.0.1:8765`. Each project is a card with its phase, next step, open and done items and what's waiting on you. Opening a card shows that project's status, tracker, roadmap, decisions and Markdown docs. It's read-only: it never writes to a project. `dashboard.sh build` only rebuilds (into `~/.claude/project-kit/dashboard`); `build.py --registry FILE --out DIR` builds from any registry file, for example on a server that clones the repos.
@@ -50,6 +62,7 @@ An optional loop that learns how you like to work, after the improver idea in Go
 AGENTS.md                  the assistant's operating manual (any tool reads it)
 CLAUDE.md                  Claude Code entry point → imports AGENTS.md
 PROJECT_STATUS.md          one-screen status, always current
+.project-kit               the kit version this project is on
 context/
   SESSION-HANDOFF.md       short project summary for every session
   working-rules.md         standing rules from you, in your words, with dates
@@ -131,7 +144,8 @@ Copy `skills/new-project/template/` into your project (rename `gitignore` to `.g
 hooks/                     plugin hooks: offer new-project when planning starts; run the improver
 improver/                  the opt-in lessons improver (reflect worker, prompt, on/off script)
 dashboard/                 build.py + site/index.html: the read-only projects dashboard; dashboard.sh serves it
-skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/
+skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/, history/ (released template files)
+skills/update-project/     SKILL.md, update.py: updates projects that are already on the kit
 skills/projects/           SKILL.md
 tests/smoke.sh             scaffolds a project and checks it (CI runs it)
 media/                     README cover and the script that records it
