@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Project** | LLM project kit: a Claude Code plugin that gives long-running AI-assisted projects a memory in the repo (handoff, decisions, tracker, lessons) and a dashboard across them |
-| **Status** | 1.3.0 released 2026-12-25 (one-outcome sessions, ranking, archiving) |
+| **Status** | 1.4.0 released 2026-12-25 (update command for projects already on the kit) |
 | **Phase** | Rollout and dogfooding ([roadmap](docs/roadmap.md)) |
 | **Stack** | Bash, Python 3 (standard library only), one static HTML page; Claude Code plugin manifests |
 | **Runs on / hosting** | Users' machines through the plugin marketplace; nothing hosted |
@@ -17,7 +17,7 @@
 - _none_
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
-1. T-005: update command for projects already on the kit ([note](docs/tasks/T-005.md))
+1. T-010: update the owner's projects to 1.4.0 ([note](docs/tasks/T-010.md))
 2. T-006: reassess priorities (T-007, tasks across all projects on the dashboard, waits on it)
 3. T-001: server-hosted hub
 
