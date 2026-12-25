@@ -186,6 +186,7 @@ echo x > "$tmp/odd/AGENTS.md"; echo x > "$tmp/odd/context/SESSION-HANDOFF.md"; g
 rc=0; out="$(update plan "$tmp/plain" "$tmp/other" "$tmp/odd" "$tmp/missing" "$tmp/p-1.0.0" 2>&1)" || rc=$?; is "$rc" 1 'refusals'
 has "$out" 'not a git repository'; has "$out" 'not on the kit'; has "$out" "don't look like any release"; has "$out" 'missing on this machine'
 has "$out" 'kit version: 1.0.0'   # one bad project doesn't stop the rest
+rc=0; update plan "$tmp/missing" "$tmp/c" >/dev/null || rc=$?; is "$rc" 1 "a stopped project decides the exit code"
 
 # The edition from before 1.0.0 shares some files, but isn't taken for a release.
 old 1.0.0 "$tmp/pre" Demo; cd "$tmp/pre"
@@ -200,6 +201,44 @@ export PROJECT_KIT_REGISTRY="$tmp/reg.md"
 bash "$kit/registry.sh" add Mono "$tmp/mono/[1] sub" - x >/dev/null; bash "$kit/registry.sh" add Want "$tmp/want" - x >/dev/null
 rc=0; out="$(update plan --all)" || rc=$?; has "$out" "($tmp/mono/[1] sub)"
 out="$(bash "$kit/registry.sh" status)"; has "$out" "kit: from before 1.4.0 ($now is installed"; has "$out" "kit: $now"
+
+# Tasks move to Done with the kit's archive.sh, never with a script of the project's own.
+old 1.1.0 "$tmp/o" Demo; cd "$tmp/o"
+echo 'touch "$(dirname "$0")/../RAN"' > scripts/archive.sh
+sed 's/| todo | Both |/| done | Both |/' docs/tracker.md > "$tmp/x"; cp "$tmp/x" docs/tracker.md; push . own
+apply "$tmp/o" "$tmp/wo"; is "$rc" 3 'own archive.sh'; [ ! -e "$tmp/wo/RAN" ] || fail "the project's own script ran"
+has "$(sed -n '/^## Done/,$p' "$tmp/wo/docs/tracker.md")" '| T-001 | Bootstrap'
+is "$(ls -A "$tmp/wo/scripts" | tr '\n' ' ')" 'archive.sh check-context.sh next-task.sh ' 'no leftover script'
+
+# An old project that only got the new files (scaffold.sh run again) is still an old one.
+old 1.1.0 "$tmp/h" Demo; cd "$tmp/h"; printf '\n### 2026-12-04: work (ci)\n' >> context/SESSION-HANDOFF.md
+has "$(bash "$kit/scaffold.sh" . Demo)" 'use the update-project skill'; [ ! -e .project-kit ] || fail 'half an update must not be stamped'
+push . half; out="$(update plan .)"; has "$out" 'kit version: 1.1.0'; has "$out" 'docs/archive/2026-12-03-handoff.md'
+old 1.3.0 "$tmp/n" Demo; cd "$tmp/n"; echo '- more' >> context/SESSION-HANDOFF.md; push . more
+hasnt "$(update plan . --from 1.3)" 'handoff'
+
+# Odd trackers: no ID heading, a task listed twice, bytes that aren't UTF-8.
+old 1.1.0 "$tmp/k" Demo; cd "$tmp/k"
+sed '/^## Active/,$d' docs/tracker.md > "$tmp/x"
+printf '## Active\n\n| # | Item | Status |\n|---|---|---|\n| T-001 | caf\351 | done |\n| T-002 | b | planned |\n| T-003 | c | done |\n| T-003 | c again | planned |\n\n## Done\n\n| ID | Item | Done (date) | PR / SHA |\n|---|---|---|---|\n' >> "$tmp/x"
+cp "$tmp/x" docs/tracker.md; push . odd
+apply "$tmp/k" "$tmp/wk" --status planned=todo; is "$rc" 0 "odd tracker: $out"; has "$out" 'T-003 is under Active more than once'
+LC_ALL=C grep -q "^| T-001 | caf"$'\351'" | " "$tmp/wk/docs/tracker.md" || fail 'bytes that are not UTF-8 stay'
+LC_ALL=C grep -q '^| T-002 | b .*| todo |' "$tmp/wk/docs/tracker.md" || fail 'status without an ID heading'
+is "$(LC_ALL=C grep '^| T-003 | c' "$tmp/wk/docs/tracker.md" | grep -cE '\| (done|planned) \|')" 2 'a task listed twice is left alone'
+
+# Rules that ask or refuse are never dropped from an edited settings.json.
+PYTHONDONTWRITEBYTECODE=1 "$py" - "$root/skills/update-project" <<'PY'
+import sys; sys.path.insert(0, sys.argv[1])
+from update import merge_json, vkey
+base = {"permissions": {"allow": ["a"], "ask": ["q"], "deny": ["x", "y"]}, "k": 1}
+kit = {"permissions": {"allow": [], "deny": ["y", "z"]}, "k": 1}
+for ours in (dict(base, k=2), {"permissions": dict(base["permissions"], allow=["a", "b"]), "k": 1}):
+    got, clashes = merge_json(ours, base, kit)
+    p = got["permissions"]
+    assert p["ask"] == ["q"] and sorted(p["deny"]) == ["x", "y", "z"] and "a" not in p["allow"] and not clashes, got
+assert vkey("1.3") == vkey("1.3.0")
+PY
 
 # Edited files with Windows line endings keep them.
 old 1.1.0 "$tmp/w" Demo; cd "$tmp/w"; printf '* -text\n' > .gitattributes; sed 's/| Bootstrap session/| My bootstrap session/' docs/tracker.md > "$tmp/x"; cp "$tmp/x" docs/tracker.md

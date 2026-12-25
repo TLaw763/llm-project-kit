@@ -63,7 +63,8 @@ def is_own(path):
 
 
 def vkey(version):
-    return tuple(int(n) for n in re.findall(r"\d+", version)[:3])
+    numbers = [int(n) for n in re.findall(r"\d+", version)[:3]]
+    return tuple(numbers + [0] * (3 - len(numbers))) if numbers else ()
 
 
 def read(path):
@@ -233,7 +234,9 @@ def merge_json(ours, base, theirs, where=""):
     project's value is kept)."""
     if ours == theirs or theirs == base:
         return ours, []
-    if ours == base:
+    # A rule that asks or refuses is never dropped from an edited file, even if the kit dropped it.
+    strict = where.endswith((".ask", ".deny")) and isinstance(ours, list)
+    if ours == base and not strict and not isinstance(ours, dict):
         return theirs, []
     if isinstance(ours, dict) and isinstance(theirs, dict):
         base = base if isinstance(base, dict) else {}
@@ -243,7 +246,7 @@ def merge_json(ours, base, theirs, where=""):
             if key in theirs:
                 merged[key], more = merge_json(value, base.get(key), theirs[key], at)
                 clashes += more
-            elif key not in base or value != base[key]:
+            elif key not in base or value != base[key] or key in ("ask", "deny"):
                 merged[key] = value
         for key, value in theirs.items():
             if key not in ours and key not in base:
@@ -252,8 +255,6 @@ def merge_json(ours, base, theirs, where=""):
     if isinstance(ours, list) and isinstance(theirs, list):
         base = base if isinstance(base, list) else []
         if all(isinstance(x, str) for x in ours + base + theirs):
-            # A rule that asks or refuses is never dropped, even if the kit dropped it.
-            strict = where.endswith((".ask", ".deny"))
             merged = [x for x in ours if strict or x in theirs or x not in base]
             for i, x in enumerate(theirs):
                 if x not in merged and x not in base:
@@ -298,7 +299,7 @@ def task_id(cell):
     return m.group(0) if m else ""
 
 
-Table = namedtuple("Table", "head rows columns")
+Table = namedtuple("Table", "head rows columns id status")
 
 
 def task_tables(lines):
@@ -331,12 +332,14 @@ def task_tables(lines):
             current.rows.append(i)
         elif prev is not None and re.match(r"[-:| \t\r]+$", line) and "-" in line:
             columns = [plain(c).lower() for c in split_row(lines[prev])]
-            current = Table(prev, [], columns)
-            if section == "active" and "id" in columns and "status" in columns:
+            # Without an ID column, the first one holds the number.
+            current = Table(prev, [], columns, columns.index("id") if "id" in columns else 0,
+                            columns.index("status") if "status" in columns else None)
+            if section == "active" and current.status is not None:
                 tables.append(current)
         else:
             prev = i
-    return tables
+    return [t for t in tables if "id" in t.columns or any(task_id(split_row(lines[i])[0]) for i in t.rows)]
 
 
 def missing_columns(columns):
@@ -366,13 +369,13 @@ def check_tracker(text, register):
     are still under Active, and its warnings."""
     with tempfile.TemporaryDirectory() as tmp:
         os.mkdir(os.path.join(tmp, "docs"))
-        for name, data in ((TRACKER, text.encode()), (REGISTER, register or b"")):
+        for name, data in ((TRACKER, text.encode("utf-8", "surrogateescape")), (REGISTER, register or b"")):
             with open(os.path.join(tmp, *name.split("/")), "wb") as f:
                 f.write(data)
         p = subprocess.run(["bash", os.path.join(TEMPLATE, "scripts", "next-task.sh"), "--root", tmp, "--check"],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     unknown, done, warnings = OrderedDict(), [], []
-    for line in p.stdout.decode(errors="replace").split("\n"):
+    for line in p.stdout.decode("utf-8", "surrogateescape").split("\n"):
         m = re.match(r"FAIL: (T-\d+) has an unknown status: (.*)", line)
         if m:
             unknown[m.group(1)] = m.group(2)
@@ -396,17 +399,24 @@ class Tracker:
         lines = text.split("\n")
         tables = task_tables(lines)
         if not tables:
-            self.notes.append("has no table with ID and Status columns: nothing converted")
-        where = {}
+            self.notes.append("has no table of tasks with a Status column: nothing converted")
+        where, twice = {}, set()
         for t in tables:
             for i in t.rows:
                 cells = split_row(lines[i])
-                task = task_id(cells[t.columns.index("id")]) if len(cells) > t.columns.index("id") else ""
-                where.setdefault(task, (i, t))
+                task = task_id(cells[t.id]) if len(cells) > t.id else ""
+                if task in where:
+                    twice.add(task)
+                where[task] = (i, t)
+        twice.discard("")
+        for task in sorted(twice):
+            self.notes.append("%s is under Active more than once: its status and place are left as they are; fix it by hand" % task)
 
         # Statuses first, on the rows as they are.
         self.unknown, _, _ = check_tracker(text, register)
         for task, status in self.unknown.items():
+            if task in twice or task not in where:
+                continue
             new = statuses.get(status.lower())
             if not new:
                 self.questions.setdefault(status, []).append(task)
@@ -414,7 +424,7 @@ class Tracker:
             i, t = where[task]
             cells = split_row(lines[i])
             # A longer status says something the new one doesn't, so it stays beside it.
-            cells[t.columns.index("status")] = new if " " not in status else "%s (was: %s)" % (new, status)
+            cells[t.status] = new if " " not in status else "%s (was: %s)" % (new, status)
             lines[i] = join_row(cells)
             self.notes.append("%s: status %s becomes %s" % (task, status, new))
         self.mapped = "\n".join(lines)
@@ -437,6 +447,8 @@ class Tracker:
             self.notes.append("columns added: " + ", ".join(added))
         _, done, _ = check_tracker("\n".join(lines), register)
         for task in done:
+            if task in twice or task not in where:
+                continue
             i, t = where[task]
             cell = dict(zip((plain(c).lower() for c in split_row(lines[t.head])), split_row(lines[i])))
             # "done (2026-12-01, by Sam)": the date it gives wins, and the rest goes in the reference.
@@ -557,7 +569,7 @@ class Plan:
         file it never had is added rather than taken for deleted."""
         mine = {p: self.project.read(p) for p in self.kit.template if not is_own(p) and p not in (TRACKER, HANDOFF)}
         likeness = {}   # (path, released contents): 0 to 1; files that are mostly different count as 0
-        best = (0.0, "", 0)
+        best = (0.0, "")
         for v in self.kit.versions:
             files = {p: d for p, d in self.kit.release(v).items() if p in mine}
             score = 0.0
@@ -568,11 +580,13 @@ class Plan:
                     r = alike(mine[p], self.fill(d))
                     likeness[p, d] = r if r > 0.6 else 0.0
                 score += likeness[p, d]
-            if score > best[0] + 1e-9:
-                best = (score, v, len(files))
-        score, version, size = best
+            # The share, not the sum: a later release has more files, and an old project may have
+            # been given those by running scaffold.sh again.
+            if score / len(files) > best[0] + 1e-9:
+                best = (score / len(files), v)
+        score, version = best
         # Projects set up with a release score 0.9 and more; the edition before 1.0.0 scores 0.6.
-        if not version or score < 0.75 * size:
+        if score < 0.75:
             raise Stop("its files don't look like any release of the kit. If it is on the kit, name the version it started from with --from")
         return version
 
@@ -636,9 +650,11 @@ class Plan:
             self.add(TRACKER, "merge", data=t.data)
 
     def look_handoff(self, ours, new):
-        if vkey(self.version) >= (1, 3, 0):
-            return
+        # Since 1.3.0 it's a short summary; before, it was a list of sessions. The text itself says
+        # which, so a project that was only half updated is handled too.
         text = ours.decode("utf-8", "surrogateescape")
+        if self.recorded or not re.search(r"^## Sessions\b|\*\*Latest session:\*\*", text, re.M):
+            return
         m = re.search(r"^\*\*Last updated:\*\*[ \t]*(\d{4}-\d\d-\d\d)", text, re.M)
         day = m.group(1) if m else date.today().isoformat()
         if ours.replace(b"\r\n", b"\n") in [render(d, self.name, day) for d in self.kit.past(HANDOFF)]:
@@ -726,7 +742,7 @@ def registered():
 
 def cmd_plan(kit, args):
     folders = registered() if args.all else args.dirs or ["."]
-    code = 0
+    stopped = open_points = False
     for n, folder in enumerate(folders):
         if n:
             print()
@@ -734,11 +750,11 @@ def cmd_plan(kit, args):
             plan = Plan(kit, Project(folder, args.base), args)
             plan.brief() if args.all else plan.show()
             if plan.problems or plan.conflicts:
-                code = max(code, 3)
-        except Stop as e:
-            print("%s\n  STOPPED: %s" % (folder, e))
-            code = 1
-    return code
+                open_points = True
+        except Exception as e:   # one project never hides the others
+            print("%s\n  STOPPED: %s" % (folder, e if isinstance(e, Stop) else "a bug in this script: %r" % e))
+            stopped = True
+    return 1 if stopped else 3 if open_points else 0
 
 
 def write(root, path, data):
@@ -778,13 +794,19 @@ def cmd_apply(kit, args):
         for item in plan.changes:
             write(root, item.path, item.data)
         write(root, STAMP, plan.stamp())
-        failed = []
-        for task, day, _, ref in plan.tracker.done if plan.tracker else []:
-            # The project's copy: the script works on the project it is in.
-            p = subprocess.run(["bash", os.path.join(root, "scripts", "archive.sh"), task, ref] + (["--date", day] if day else []),
+        failed, done = [], plan.tracker.done if plan.tracker else []
+        # archive.sh works on the project it is in. The project's own copy may be edited or something
+        # else entirely, so the kit's runs from a temporary copy beside it.
+        archive = os.path.join(root, "scripts", ".project-kit-archive.sh")
+        if done:
+            write(root, "scripts/.project-kit-archive.sh", kit.template["scripts/archive.sh"])
+        for task, day, _, ref in done:
+            p = subprocess.run(["bash", archive, task, ref] + (["--date", day] if day else []),
                                cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if p.returncode:
                 failed.append("%s was not moved to Done: %s" % (task, p.stderr.decode(errors="replace").strip()))
+        if done:
+            os.remove(archive)
     except BaseException:
         git(project.dir, "worktree", "remove", "--force", folder, check=False)
         git(project.dir, "branch", "-D", branch, check=False)
@@ -860,6 +882,8 @@ def main():
         if not old or new.strip().lower() not in STATUSES:
             parser.error("--status takes OLD=NEW, where NEW is one of: " + ", ".join(STATUSES))
         args.statuses[old.strip().lower()] = new.strip().lower()
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="backslashreplace")   # names and statuses can hold anything
     try:
         return {"plan": cmd_plan, "apply": cmd_apply, "snapshot": cmd_snapshot}[args.command](Kit(), args)
     except Stop as e:

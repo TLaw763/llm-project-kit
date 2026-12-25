@@ -7,3 +7,4 @@ media/cover/out/
 .env
 .env.*
 !.env.example
+__pycache__/
