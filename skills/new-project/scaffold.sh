@@ -14,6 +14,10 @@ today="$(date +%Y-%m-%d)"
 mkdir -p "$target"
 target="$(cd "$target" && pwd)"
 
+# A project that is already on the kit gets no version stamp here: this script only adds
+# missing files. The update-project skill brings it up to date and stamps it.
+on_kit=0; [ -e "$target/context/SESSION-HANDOFF.md" ] && on_kit=1
+
 created=() skipped=()
 while IFS= read -r -d '' file; do
   rel="${file#"$src"/}"
@@ -32,9 +36,20 @@ while IFS= read -r -d '' file; do
   created+=("$dest_rel")
 done < <(find "$src" -type f -print0 | sort -z)
 
+version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$src/../../../.claude-plugin/plugin.json" 2>/dev/null | head -n 1)"
+if [ $on_kit -eq 0 ] && [ -n "$version" ] && [ ! -e "$target/.project-kit" ]; then
+  printf '%s\nversion: %s\nname: %s\nupdated: %s\n' \
+    "# Written by the project kit; its update command reads this file. Commit it, don't edit it." \
+    "$version" "$name" "$today" > "$target/.project-kit"
+  created+=(".project-kit")
+fi
+
 echo "project-kit scaffold → $target"
 echo "created (${#created[@]}):"
-printf '  %s\n' "${created[@]}"
+[ ${#created[@]} -eq 0 ] || printf '  %s\n' "${created[@]}"
+if [ $on_kit -eq 1 ]; then
+  echo "this project was already on the kit: use the update-project skill to update the files it has"
+fi
 if [ ${#skipped[@]} -gt 0 ]; then
   echo "skipped, already exist (${#skipped[@]}): merge by hand where it matters"
   printf '  %s\n' "${skipped[@]}"

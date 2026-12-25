@@ -1,6 +1,8 @@
 # Architecture
 
-See the README's "Repo layout". In short: `skills/new-project/` (SKILL.md, `scaffold.sh`, `registry.sh`, `template/` copied into projects), `skills/projects/` (overview skill), `hooks/` (SessionStart offer + lessons, SessionEnd improver), `improver/` (reflect worker), `dashboard/` (build script + viewer), `tests/smoke.sh`.
+See the README's "Repo layout". In short: `skills/new-project/` (SKILL.md, `scaffold.sh`, `registry.sh`, `template/` copied into projects), `skills/projects/` (overview skill), `skills/update-project/`, `hooks/` (SessionStart offer + lessons, SessionEnd improver), `improver/` (reflect worker), `dashboard/` (build script + viewer), `tests/smoke.sh`.
+
+`skills/update-project/update.py` updates projects already on the kit (D-013). It reads the project's main branch from git, works out a plan, and `apply` writes it in a new worktree. `skills/new-project/history/<version>/` holds the template files that changed in that version, because an installed plugin has no git history to merge from. **Releasing:** when a template file changes, raise the version in `.claude-plugin/plugin.json` and this repo's `.project-kit`, then run `python3 skills/update-project/update.py snapshot`. `tests/update.sh` fails if that was forgotten. Never edit the folder of a released version.
 
 The root `AGENTS.md`, `context/` and `docs/` belong to this repo as a kit project; `skills/new-project/template/` is what other projects get. Files that exist in both (scripts, hooks, commands, process docs, `AGENTS.md`) are copies: change both.
 

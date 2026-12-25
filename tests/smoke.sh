@@ -110,4 +110,7 @@ grep -q 'Next: T-001 Bootstrap session' <<<"$out"
 # Ranking, archiving, tracker checks and task hooks.
 bash "$root/tests/tasks.sh"
 
+# Updating projects from older releases.
+bash "$root/tests/update.sh"
+
 echo "smoke: all good"

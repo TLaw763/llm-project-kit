@@ -54,6 +54,7 @@ case "${1:-}" in
   status)
     fetch=0; [ "${2:-}" = "--fetch" ] && fetch=1
     [ -f "$reg" ] || { echo "No registry yet at $reg"; exit 0; }
+    installed="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$here/../../.claude-plugin/plugin.json" 2>/dev/null | head -n 1)"
     rows | while IFS= read -r line; do
       name="$(printf '%s' "$line" | field 1)"
       dir="$(printf '%s' "$line" | field 2 | tr -d '`')"
@@ -66,6 +67,13 @@ case "${1:-}" in
           grep -m1 '^| \*\*Status\*\*' PROJECT_STATUS.md | sed 's/^/  /'
           grep -m1 '^| \*\*Phase\*\*' PROJECT_STATUS.md | sed 's/^/  /'
         }
+        # The kit version it's on, against the installed one.
+        if [ -f AGENTS.md ] && [ -f context/SESSION-HANDOFF.md ]; then
+          on="$(sed -n 's/^version: *//p' .project-kit 2>/dev/null | head -n 1 | tr -d '\r')"
+          if [ -z "$on" ]; then echo "  kit: from before 1.4.0 ($installed is installed: use the update-project skill)"
+          elif [ "$on" = "$installed" ]; then echo "  kit: $on"
+          else echo "  kit: $on ($installed is installed)"; fi
+        fi
         # Fetch first: the next task depends on which branches exist.
         if [ $fetch -eq 1 ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git fetch -q 2>/dev/null; fi
         [ -f docs/tracker.md ] && bash "$here/template/scripts/next-task.sh" --root . --brief 2>/dev/null | head -n 1 | cut -c1-200 | sed 's/^/  /'

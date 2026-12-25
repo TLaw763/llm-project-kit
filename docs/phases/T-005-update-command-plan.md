@@ -1,9 +1,9 @@
 # Slice plan: T-005 Update command for projects already on the kit
 
 - **Tracker item / phase:** T-005 · Rollout and dogfooding
-- **Decisions it depends on:** D-013 (Proposed: the choices below). Builds on D-008 to D-010 and D-012.
+- **Decisions it depends on:** D-013 (Accepted 2026-12-25: the choices below). Builds on D-008 to D-010 and D-012.
 - **Branch:** `feat/T-005-update-command`
-- **Written:** 2026-12-25. Not approved yet.
+- **Written:** 2026-12-25. Approved by the owner the same day: "yes to all, and run the preview on my real projects".
 
 ## Behaviour
 - **Before:** a project keeps the kit files it was created with. `scaffold.sh` only adds missing files, so running it again gives half an update. Nothing records which version a project is on.
@@ -28,7 +28,7 @@ Decided without asking, because the repo or a convention answers it:
 |---|---|---|
 | Update script | `skills/update-project/update.py` (new) | `plan` (default, read-only) lists each file as add, replace, merge, conflict, keep or removed by the project; `apply` makes the branch and worktree and writes the changes there. It never commits, pushes or merges |
 | Skill | `skills/update-project/SKILL.md` (new) | Runs plan, asks about statuses, applies, resolves conflicts, rewrites the handoff, runs `check-context.sh`, opens the PR. One project or all registered ones |
-| Released files | `skills/new-project/history/<path>/<version>` (new) | Every released version of each kit file, 1.0.0 to now, stored only when it changed |
+| Released files | `skills/new-project/history/<version>/<path>` (new) | Every released version of each kit file, 1.0.0 to now, stored only when it changed |
 | Scaffold | `scaffold.sh` | Writes `.project-kit` |
 | Overview | `registry.sh status` | One line per project: its kit version, and whether a newer one is installed |
 | Tests | `tests/update.sh` (new), run by `smoke.sh` | See the verification plan |
@@ -55,7 +55,7 @@ What happens to each kind of file:
 ## Verification plan
 - Automated (`tests/update.sh`): scaffold a project from each release, 1.0.0 to 1.3.0, update it, and require the same kit files as a new project, with `check-context.sh` passing. Then: edits kept in every kit file; a conflict reported; a deleted file left alone; settings merged; tracker with old columns, extra columns, escaped pipes, unknown statuses and done rows; dirty checkout untouched; no remote; second run changes nothing.
 - Existing: `tests/smoke.sh`, `tests/tasks.sh`, `check-context.sh`, shellcheck, CI.
-- With the owner's OK only: `plan` (read-only) on the real projects before the PR is ready.
+- `plan` (read-only) on the owner's real projects before the PR is ready (the owner agreed).
 - Manual checklist (owner): after merging and updating the plugin, update one small project, read its PR, then say "pick up" there. The others follow.
 
 ## Rollback
