@@ -247,7 +247,10 @@ file == "tracker" && /^[ \t]*[*][*]Pin:[*][*]/ {
   id = ("id" in head) ? value(c[head["id"]]) : value(c[1])
 }
 file == "register" {
-  if (id ~ /^D-[0-9]+/) { match(id, /[0-9]+/); DECISION[substr(id, RSTART, RLENGTH) + 0] = tolower(value(col(c, "status"))) }
+  if (id ~ /^D-[0-9]+/) {
+    match(id, /[0-9]+/); num = substr(id, RSTART, RLENGTH) + 0   # before value(), which calls match() too
+    DECISION[num] = tolower(value(col(c, "status")))
+  }
   next
 }
 file == "tracker" && section != "ideas" && id ~ /^T-[0-9]+/ {
