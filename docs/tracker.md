@@ -31,7 +31,8 @@ Every work item lives here. Notes and the handoff point to items by ID and don't
 | T-007 | Dashboard: "All tasks" across projects with filters, "Next up" per project, reassess warning, button that copies the reassess prompt | feat | P1 | whenever | | todo | AI | T-004, T-006, D-011 | | D-006, D-011 | Step 4. After T-004 and T-006. Stays static and read-only |
 | T-008 | Make the new-project skill available to Codex | feat | P2 | whenever | | todo | AI | | | | The plugin and its offer are Claude Code only today |
 | T-009 | Permissions: `git push -u origin` is allowed for any branch, so `git push -u origin main` skips the "ask" rule | fix | P2 | whenever | | todo | AI | | | | Template and this repo |
-| T-010 | Update the owner's projects to 1.4.0 with the `update-project` skill, one project and one PR at a time, a small one first | chore | P1 | soon | | in progress | Both | | chore/T-010-update-projects | D-013 | Suggested priority and urgency. Needs the plugin on 1.4.0 |
+| T-010 | Update the owner's projects to 1.4.0 with the `update-project` skill, one project and one PR at a time, a small one first | chore | P1 | soon | | in progress | Both | | chore/T-010-update-projects | D-013 | Suggested priority and urgency. 1 of 8 done (2026-12-26) |
+| T-011 | `update-project`: don't list squash-merged branches as unmerged; have the skill also put `PROJECT_STATUS.md` "Next up" in the order of `next-task.sh`; say a task note isn't needed when the tracker row holds everything | fix | P2 | whenever | | todo | AI | | | D-013 | Found in T-010. `task_branches()` in `update.py` uses `git for-each-ref --no-merged`, which can't see squash merges. Suggested priority and urgency |
 
 ## Inbox / ideas
 

@@ -2,7 +2,7 @@
 
 > One screen. The assistant updates it whenever the state changes. Details live in the linked files.
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-- _none_
+- T-010: 1 of 8 projects updated to 1.4.0 ([note](docs/tasks/T-010.md))
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-010: update the owner's projects to 1.4.0 ([note](docs/tasks/T-010.md))
@@ -22,7 +22,7 @@
 3. T-001: server-hosted hub
 
 ## Waiting on the owner
-- _nothing_
+- T-010: say "pick up" in a new session in the first updated project, then give the go for the rest
 
 ## Known risks
 - Not tested on macOS: the owner has no Mac (T-003).
