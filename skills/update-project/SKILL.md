@@ -5,7 +5,7 @@ description: Brings a project that is already on the project kit up to the insta
 
 # Update a project to the installed kit version
 
-A project has its own copy of the kit's files. This skill updates them without losing the project's edits. The script does the mechanical part in a separate worktree; you resolve what needs judgement and open a PR. **Never merge it yourself.**
+A project has its own copy of the kit's files. This skill updates them without losing the project's edits. The script does the mechanical part in a separate worktree; you resolve what needs judgement and open a PR. **Don't merge it yourself** unless the owner agreed the rollout as a plan.
 
 The script is `update.py` in this skill's base directory. It needs git and Python 3.9 or newer. `python3 "<base directory>/update.py" --help` lists its options.
 
@@ -39,7 +39,8 @@ One `--status` for each answer. It fetches, makes the branch `chore/project-kit-
 1. **Conflicts** (`<<<<<<< this project`): keep what the project's edit was for, and add what the kit changed. If the two contradict each other, ask the owner. For "the project has its own file here", compare it with the kit's and propose a merge. Note each one for the PR.
 2. **The handoff**, if it was archived: rewrite `context/SESSION-HANDOFF.md` from the kit's version (`<base directory>/../new-project/template/context/SESSION-HANDOFF.md`) as a short project summary, under 8 KB, with a link to the archived file. Where an open task stands goes in its own `docs/tasks/T-NNN.md` (template: `docs/templates/task-note.md`), only for tasks the old handoff says something about. Don't invent state: move what is written.
 3. **`check:` lines** about the tracker: a `blocked` task that waits on another task or decision becomes `todo` with that number under **Needs**. Leave priorities and urgency as they are.
-4. **Other tools' instructions** in the project that describe the old session protocol (for example a rule in `context/working-rules.md`): tell the owner; don't edit working rules yourself.
+4. **Permission entries the kit dropped:** in a `.claude/settings.json` the project has edited, the script keeps every `ask` and `deny` entry, also ones the kit no longer has. Compare them with the kit's file, list the leftovers for the owner, and remove an entry only if they agree (or already agreed to that release's change).
+5. **Other tools' instructions** in the project that describe the old session protocol (for example a rule in `context/working-rules.md`): tell the owner; don't edit working rules yourself.
 
 ## 4. Check and open the PR
 
@@ -47,7 +48,7 @@ One `--status` for each answer. It fetches, makes the branch `chore/project-kit-
 2. Read the whole `git diff HEAD` once, including new files. Anything of the project's that disappeared is a bug: put it back and tell the owner.
 3. Commit as `chore: update the project kit to <version>`, `git push -u origin HEAD`, and open a PR with the project's template. List: the versions, files merged with the project's edits, conflicts and how you resolved them, status changes the owner chose, tasks moved to Done, and the rewritten handoff to read.
 4. Remove the worktree with the command the script printed. The branch stays.
-5. Wait for CI, then give the owner the PR, what to check and the merge command. Without a remote, there is no PR: give the owner the command that merges the branch.
+5. Wait for CI. If the owner agreed the rollout as a plan, merge when it's green. Otherwise give the owner the PR, what to check and the merge command. Without a remote, there is no PR: give the owner the command that merges the branch.
 
 After the merge, other machines only need `git pull`. Don't run the update again there.
 
