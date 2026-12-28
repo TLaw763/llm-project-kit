@@ -2,12 +2,12 @@
 
 > One screen. The assistant updates it whenever the state changes. Details live in the linked files.
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-28
 
 | | |
 |---|---|
 | **Project** | LLM project kit: a Claude Code plugin that gives long-running AI-assisted projects a memory in the repo (handoff, decisions, tracker, lessons) and a dashboard across them |
-| **Status** | 1.4.0 released 2026-12-25 (update command for projects already on the kit) |
+| **Status** | 1.5.0 released 2026-12-28 (an agreed plan runs without per-PR approvals, D-014) |
 | **Phase** | Rollout and dogfooding ([roadmap](docs/roadmap.md)) |
 | **Stack** | Bash, Python 3 (standard library only), one static HTML page; Claude Code plugin manifests |
 | **Runs on / hosting** | Users' machines through the plugin marketplace; nothing hosted |

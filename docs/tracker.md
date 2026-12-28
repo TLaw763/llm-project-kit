@@ -32,7 +32,6 @@ Every work item lives here. Notes and the handoff point to items by ID and don't
 | T-008 | Make the new-project skill available to Codex | feat | P2 | whenever | | todo | AI | | | | The plugin and its offer are Claude Code only today |
 | T-009 | Permissions: `git push -u origin` is allowed for any branch, so `git push -u origin main` skips the "ask" rule | fix | P2 | whenever | | todo | AI | | | | Template and this repo |
 | T-011 | `update-project`: don't list squash-merged branches as unmerged; have the skill also put `PROJECT_STATUS.md` "Next up" in the order of `next-task.sh`; say a task note isn't needed when the tracker row holds everything; put dependencies that are only written in a task's notes under Needs, and `machine: <hostname>` on a task tied to one machine; check that the project's own installer or build doesn't ship the kit's `scripts/` | fix | P2 | whenever | | todo | AI | | | D-013 | Found in T-010. `task_branches()` in `update.py` uses `git for-each-ref --no-merged`, which can't see squash merges. Suggested priority and urgency |
-| T-012 | Agreed plans run without approvals (1.5.0), then update the projects on the kit | feat | P1 | now | | review | AI | | feat/T-012-agreed-plans | D-014 | The projects' working rules already say it; the update brings the files and the permission entries |
 
 ## Inbox / ideas
 
@@ -52,3 +51,4 @@ Every work item lives here. Notes and the handoff point to items by ID and don't
 | T-004 | One-outcome sessions, task notes, ranking script, archiving | 2026-12-25 | [#9](https://github.com/TLaw763/llm-project-kit/pull/9), b640852 · [note](archive/T-004.md) · [plan](archive/T-004-one-outcome-sessions-plan.md), D-008, D-009, D-010, D-012 |
 | T-005 | Update command: record the kit version in each project, bring adopted projects up to date, convert their trackers | 2026-12-25 | [#10](https://github.com/TLaw763/llm-project-kit/pull/10), 6119d94 · [note](archive/T-005.md) · [plan](archive/T-005-update-command-plan.md), D-013 |
 | T-010 | Update the owner's projects to 1.4.0 with the `update-project` skill, one project and one PR at a time, a small one first | 2026-12-27 | one PR per project · [note](archive/T-010.md) · D-013 · all eight done |
+| T-012 | Agreed plans run without approvals (1.5.0), then update the projects on the kit | 2026-12-28 | #11 · D-014 · The projects' working rules already say it; the update brings the files and the permission entries |
