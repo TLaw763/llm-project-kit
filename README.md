@@ -99,7 +99,7 @@ Each project is self-contained: the slash commands and the session-start hook li
 | "What's next?" / `/whats-next` | The top 3 tracker items that can start now, why, and what's blocked. "Do T-012 next" pins a task to the top |
 | "What needs my attention?" / `/attention` | Only what's waiting on you: decisions, reviews, manual checks, merges, deadlines |
 | "Let's decide X" / `/decide` | Options with what each results in and its cost to reverse, a recommendation, then records your choice in your words |
-| "Get it ready" / `/ready` | Branch, build, test, self-review and a PR with evidence. **It doesn't merge until you say so** |
+| "Get it ready" / `/ready` | Branch, build, test, self-review and a PR with evidence. Inside a plan you agreed, it also merges and goes on; otherwise it waits for your "merge" |
 | "Wrap up" / `/wrap-up` | Updates the task's note, tracker, decisions and status (or archives a finished task), then commits and pushes |
 
 ### One outcome per session
@@ -112,7 +112,9 @@ Each session works on one task until it's done, including tests, fixes, review a
 
 It **will**, without asking: read the repo, edit files, create branches, build, run tests, commit to a branch, push branches, open PRs, and commit handoff and docs updates.
 
-It **will ask first** before it merges, tags or releases, deploys, deletes anything it didn't create, changes an accepted decision or a working rule, installs software, touches real data or production, or does anything outside the repo.
+**Once you've agreed a plan** and its decisions are recorded, it also merges when CI is green and starts the plan's next task. Missing keys, access and manual checks go on a list. You review everything once, at the end, and then decide on the release.
+
+It **will ask first** before it merges work outside an agreed plan, tags or releases, deploys, deletes anything it or the plan didn't create, changes an accepted decision or a working rule, installs software, touches real data or production, or does anything outside the repo.
 
 It **won't**: force-push `main`, read or print secrets, or claim something works unless it ran it or you confirmed it.
 
@@ -130,7 +132,7 @@ These come from running a multi-repo project this way for months:
 6. **Say what's verified and what isn't.** "Built and unit-tested; not yet checked on a phone" is a complete, honest status.
 7. **Reality beats the handoff.** Every session checks git and the PRs before trusting the notes.
 8. **Handover docs are tested, not assumed.** A fresh session with only the docs has to get the project running.
-9. **Nothing merges without you saying so.** The assistant prepares everything up to the merge button, waits for CI, then gives you the exact merge command (it works from any folder).
+9. **Decide while planning, review at the end.** An agreed plan is the go for all of its merges. Releases wait for one wrap-up. Without an agreed plan, nothing merges until you say so.
 10. **Learn from corrections, with evidence.** A lesson is recorded only when something actually went wrong or you corrected the assistant, and it's dropped when it stops being true.
 
 ## Without Claude Code

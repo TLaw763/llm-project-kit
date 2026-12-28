@@ -13,10 +13,10 @@ Format for each rule:
 
 ---
 
-### R-001: Nothing merges without the owner's explicit go
+### R-001: An agreed plan runs without approvals; releases wait for the wrap-up
 - **Set:** kit default (confirm at bootstrap)
-- **Why:** the owner reviews and checks the work before code lands on `main`.
-- **How to apply:** prepare the PR fully and wait for CI. Then give the owner the exact merge command (it works from any folder because it names the repo with `-R`). Either they run it, or you merge after they say "merge" for *that* PR. Approval for one PR doesn't carry over to the next.
+- **Why:** decisions are made while planning. Asking again for every PR holds up the work without changing it.
+- **How to apply:** AGENTS.md §5, "An agreed plan runs without approvals". Work outside an agreed plan: prepare the PR fully, wait for CI, give the owner the exact merge command, and merge only after they say "merge" for *that* PR.
 
 ### R-002: Real data and production are off-limits without asking
 - **Set:** kit default (confirm at bootstrap)
