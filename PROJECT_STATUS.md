@@ -14,7 +14,7 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-The 1.6.0 rollout: 12 projects on two machines each have an open PR from `chore/project-kit-1.6.0` (2027-01-01).
+The 1.6.0 rollout: 9 of 12 projects are on it (2027-01-01). One PR is green and waits for the owner's merge; two wait until their paused builds resume.
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-006: reassess priorities (T-007, tasks across all projects on the dashboard, waits on it)
@@ -22,7 +22,7 @@ The 1.6.0 rollout: 12 projects on two machines each have an open PR from `chore/
 3. T-008: make the new-project skill available to Codex
 
 ## Waiting on the owner
-Review and merge the 12 kit update PRs, and decide whether the five projects that still have the old merge rule (R-001) should allow agreed plans to run.
+Merge the last green kit update PR. The other two need their full checks first, which are paused.
 
 ## Known risks
 - Not tested on macOS: the owner has no Mac (T-003).
