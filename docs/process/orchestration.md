@@ -51,7 +51,7 @@ Model names as of 2027-01-01. The tiers are the rule; the names go out of date. 
 
 **Escalate** for a shown capability limit, a specific unsolved problem, unexpected architectural complexity, a substantive review finding or a real safety risk. Slow progress alone isn't a reason. From low, raise the effort to medium first and keep the model. When medium isn't enough and their delegation limits don't cover it, ask the owner: higher effort, or the next tier up? Say which you'd pick and why. Pass on what's already been found. Once the hard part is solved, go back down.
 
-**Two failed attempts at the same problem: stop.** Get a fresh diagnosis from the evidence, by someone who didn't make the attempts if you can. Try once more, based on it. If that fails too, go to the owner with the evidence and a recommendation.
+**Two failed attempts at the same problem: stop.** Get a fresh diagnosis from the evidence, by someone who didn't make the attempts if you can. Try once more, based on it. If that fails too, go to the owner with the evidence and a recommendation. On a delegated PR the limit on corrections (§6) comes first: a second round of corrections stops for the owner, unless their delegation limits say otherwise.
 
 ## 3. Brief, then leave it alone
 
