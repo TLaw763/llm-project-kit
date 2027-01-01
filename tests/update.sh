@@ -23,7 +23,10 @@ old() {
   mv "$2/gitignore" "$2/.gitignore"
   grep -rl '{{' "$2" | while IFS= read -r f; do sed -e "s/{{PROJECT_NAME}}/$3/g" -e 's/{{DATE}}/2026-12-03/g' "$f" > "$tmp/f"; cp "$tmp/f" "$f"; done
   git -C "$2" init -qb main; save "$2" init
-  git init -q --bare "$2.git"; git -C "$2" remote add origin "$2.git"; git -C "$2" push -q origin main
+  # Like a real remote: its HEAD is main whatever this machine's default branch is. The fetch is there
+  # because newer Git records origin/HEAD on the first one, which would look like a change later.
+  git init -q --bare -b main "$2.git"; git -C "$2" remote add origin "$2.git"; git -C "$2" push -q origin main
+  git -C "$2" fetch -q origin
 }
 save() { git -C "$1" add -A; git -C "$1" commit -qm "$2"; }
 push() { save "$1" "$2"; git -C "$1" push -q origin main; }
