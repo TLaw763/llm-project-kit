@@ -21,6 +21,19 @@ In Claude Code:
 /plugin install project-kit@llm-project-kit
 ```
 
+### Getting new versions
+
+Claude Code doesn't update plugins from third-party marketplaces by itself unless you turn that on. Do it once per machine: run `/plugin`, open the **Marketplaces** tab, select `llm-project-kit` and turn on auto-update.
+
+To update by hand instead, in a terminal:
+
+```
+claude plugin marketplace update llm-project-kit
+claude plugin update project-kit@llm-project-kit
+```
+
+Then restart Claude Code, or run `/reload-plugins` in an open session. Projects already on the kit are updated separately: see [Updating projects to a newer kit](#updating-projects-to-a-newer-kit).
+
 ## What it gives you
 
 | Skill | Say | It does |
@@ -44,7 +57,7 @@ An optional loop that learns how you like to work, after the improver idea in Go
 
 ### Updating projects to a newer kit
 
-A project keeps its own copy of the kit's files, so updating the plugin doesn't change it. After a plugin update (`claude plugin marketplace update llm-project-kit`, then `claude plugin update project-kit@llm-project-kit`), open a session and say "update this project to the latest kit". It:
+A project keeps its own copy of the kit's files, so updating the plugin doesn't change it. After [a plugin update](#getting-new-versions), open a session and say "update this project to the latest kit". It:
 
 - compares each kit file with every released version. Files you never edited are replaced; edited ones get the kit's changes merged in, and your edits stay. If both changed the same lines, the assistant resolves it and lists it in the PR;
 - adds the tracker's newer columns, keeps every row, and asks you about statuses the kit doesn't know;
