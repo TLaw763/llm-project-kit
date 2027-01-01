@@ -17,7 +17,7 @@
 - _none_
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
-1. T-001: Run the bootstrap session (`/bootstrap`)
+1. {{PROJECT_CODE}}-FND-01: Run the bootstrap session (`/bootstrap`)
 
 ## Waiting on the owner
 - Starter decisions ([register](docs/decision-register.md)), decided at bootstrap

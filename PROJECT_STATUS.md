@@ -14,15 +14,16 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-Nothing. 1.7.0 is installed on both machines, and all 12 other projects are on it (2027-01-01).
+KIT-TSK-03, for 1.8.0: readable task IDs (D-019) and a required grill that agrees the ranking (D-020). 1.7.0 is installed on both machines, and all 12 other projects are on it (2027-01-01).
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
-1. T-006: reassess priorities (T-007, tasks across all projects on the dashboard, waits on it)
+1. T-006: reassess priorities (T-007, the overview upgrade, waits on it)
 2. T-001: server-hosted hub
 3. T-008: make the new-project skill available to Codex
 
 ## Waiting on the owner
-Nothing.
+- Review the 1.8.0 PR. Merging it publishes the version.
+- Then the ranking session for this repo, and for one small project first.
 
 ## Known risks
 - Not tested on macOS: the owner has no Mac (T-003).

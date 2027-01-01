@@ -4,6 +4,8 @@
   update.py plan  [DIR ...|--all]   show what would change; writes nothing anywhere
                                     (--all: every registered project, a few lines each)
   update.py apply DIR               prepare the update on a new branch, in its own worktree
+  update.py rename DIR --map FILE   preview new IDs for the tasks of the project in DIR;
+                                    with --write, change the files
   update.py snapshot [--check]      kit maintainers: record the template as a release
 
 Options for plan and apply:
@@ -11,14 +13,19 @@ Options for plan and apply:
   --base REF         start from REF instead of the remote's main branch
   --from VERSION     the kit version the project is on, if it can't be worked out
   --name NAME        the project's name as written in its AGENTS.md
+  --code CODE        the project code for task IDs, if its tracker doesn't name one yet
 Options for apply:
   --worktree DIR     where to put the worktree (default: a new temporary folder)
   --no-fetch         don't fetch first
 
-Both read the project's committed files on its main branch, not the working folder, so
+plan and apply read the project's committed files on its main branch, not the working folder, so
 uncommitted work and other branches don't matter and are never touched. apply doesn't
 commit, push or merge. Exit codes: 0 fine, 1 error, 2 wrong usage, 3 something needs an
 answer (nothing was changed) or a conflict to resolve (the worktree is ready).
+
+rename works on the files in DIR, normally the worktree that apply made. FILE has one line per
+task, tab-separated: old ID, new ID and, if the title should change, the new title. Everything
+is checked before the first file is written, and it doesn't commit.
 """
 from __future__ import annotations
 
@@ -48,6 +55,10 @@ SETTINGS = ".claude/settings.json"
 # Filled in by each project: added when missing, never changed.
 OWN = {"README.md", "PROJECT_STATUS.md", REGISTER, "docs/product-scope.md",
        "docs/architecture.md", "docs/roadmap.md"}
+# APP-PAY-05, APP-PAY-05.3 or APP-PAY-05.3d; and the older T-012.
+NEW_ID = r"[A-Z][A-Z0-9]+-[A-Z]+-\d{2,}[a-z]?(?:\.\d+[a-z]?)?(?![A-Za-z0-9])"
+ANY_ID = r"(?:%s|T-\d+)" % NEW_ID
+CODE_LINE = r"(?m)^[ \t]*\*\*Project code:\*\*[ \t`]*([A-Z][A-Z0-9]+)"
 STATUSES = ("todo", "in progress", "blocked", "review", "owner-test", "done")
 
 Item = namedtuple("Item", "path action note data")
@@ -107,8 +118,8 @@ class Kit:
                 if path in self.changed[v] and (upto is None or vkey(v) <= vkey(upto))]
 
 
-def render(data, name, day=None):
-    data = data.replace(b"{{PROJECT_NAME}}", name.encode())
+def render(data, name, code, day=None):
+    data = data.replace(b"{{PROJECT_NAME}}", name.encode()).replace(b"{{PROJECT_CODE}}", code.encode())
     return data.replace(b"{{DATE}}", (day or date.today().isoformat()).encode())
 
 
@@ -204,7 +215,7 @@ class Project:
         found = set()
         for name in names:
             name = re.sub(r"^refs/(heads|remotes/[^/]*)/", "", name)
-            if re.search(r"(^|/)[Tt]-\d+", name):
+            if re.search(r"(^|/)([Tt]-\d+|%s)" % NEW_ID, name):
                 found.add(name)
         return sorted(found)
 
@@ -295,7 +306,7 @@ def plain(cell):
 
 
 def task_id(cell):
-    m = re.match(r"T-\d+", plain(cell))
+    m = re.match(ANY_ID, plain(cell))
     return m.group(0) if m else ""
 
 
@@ -376,14 +387,16 @@ def check_tracker(text, register):
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     unknown, done, warnings = OrderedDict(), [], []
     for line in p.stdout.decode("utf-8", "surrogateescape").split("\n"):
-        m = re.match(r"FAIL: (T-\d+) has an unknown status: (.*)", line)
+        m = re.match(r"FAIL: (%s) has an unknown status: (.*)" % ANY_ID, line)
         if m:
             unknown[m.group(1)] = m.group(2)
-        elif re.match(r"FAIL: T-\d+ is done", line):
+        elif re.match(r"FAIL: %s is done but" % ANY_ID, line):
             done.append(line.split()[1])
+        elif line.startswith("FAIL: "):
+            warnings.append(line[len("FAIL: "):])
         elif line.startswith("warn: "):
             warnings.append(line[len("warn: "):])
-    if p.returncode and not unknown and not done:
+    if p.returncode and not (unknown or done or warnings):
         raise Stop("next-task.sh can't read the tracker: " + p.stderr.decode(errors="replace").strip())
     return unknown, done, warnings
 
@@ -478,7 +491,15 @@ class Tracker:
     def merge_head(ours, base, theirs):
         def head(data):
             return data.decode("utf-8").split("\n## Active", 1)[0].encode() + b"\n"
-        merged, conflicts = three_way(ours.encode("utf-8", "surrogateescape"), [head(b) for b in base], head(theirs))
+        # The project code and areas come right above the task list, where a project's own text often
+        # ends. A tracker without them gets that section as a whole, so the two don't clash.
+        new, section = head(theirs), b""
+        at = new.find(b"\n## Project code and areas\n")
+        if at >= 0 and not re.search(CODE_LINE, ours):
+            new, section = new[:at] + b"\n", new[at:]
+        merged, conflicts = three_way(ours.encode("utf-8", "surrogateescape"), [head(b) for b in base], new)
+        if section:
+            merged = merged.rstrip(b"\n") + b"\n" + section
         return merged.decode("utf-8", "surrogateescape"), conflicts
 
     def compare(self, text):
@@ -539,6 +560,7 @@ class Plan:
                        "otherwise use the new-project skill" % (project.base, HANDOFF))
         stamp = dict(re.findall(r"^(\w+):[ \t]*(.*?)[ \t\r]*$", (project.read(STAMP) or b"").decode("utf-8", "replace"), re.M))
         self.name = args.name or stamp.get("name") or self.find_name()
+        self.code = self.find_code(args.code)
         self.recorded = stamp.get("version", "")
         self.version = args.from_version or self.recorded or self.detect()
         if not vkey(self.version):
@@ -553,7 +575,29 @@ class Plan:
         self.current = not self.changes and not self.conflicts and self.recorded == kit.version and not (self.tracker and self.tracker.done)
 
     def fill(self, data):
-        return render(data, self.name)
+        return render(data, self.name, self.code)
+
+    def find_code(self, asked):
+        """The project code: what the tracker says, or one no other registered project uses."""
+        self.unranked = False
+        m = re.search(CODE_LINE, (self.project.read(TRACKER) or b"").decode("utf-8", "replace"))
+        if m:
+            return m.group(1)
+        script = os.path.join(NEW_PROJECT, "project-code.sh")
+        p = subprocess.run(["bash", script] + (["used"] if asked else ["suggest", self.name]) + [self.project.dir],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        said = p.stdout.decode("utf-8", "replace")
+        if p.returncode:
+            raise Stop("no project code: " + p.stderr.decode(errors="replace").strip())
+        code = asked or said.strip()
+        if not re.match(r"[A-Z][A-Z0-9]+$", code):
+            raise Stop("a project code is two or more capital letters, such as APP (got: %s)" % code)
+        for line in said.splitlines() if asked else []:
+            if line.split("\t")[0] == code:
+                raise Stop("the project code %s is already used by %s" % (code, line.split("\t")[1]))
+        self.unranked = True
+        self.todo.append("hold the ranking session and give the tasks their new IDs (the skill's step 4); project code: %s" % code)
+        return code
 
     def find_name(self):
         for path, pattern in (("AGENTS.md", r"collaborator on \*\*(.+?)\*\*"),
@@ -657,7 +701,7 @@ class Plan:
             return
         m = re.search(r"^\*\*Last updated:\*\*[ \t]*(\d{4}-\d\d-\d\d)", text, re.M)
         day = m.group(1) if m else date.today().isoformat()
-        if ours.replace(b"\r\n", b"\n") in [render(d, self.name, day) for d in self.kit.past(HANDOFF)]:
+        if ours.replace(b"\r\n", b"\n") in [render(d, self.name, self.code, day) for d in self.kit.past(HANDOFF)]:
             return self.add(HANDOFF, "replace", data=new)
         path, n = "docs/archive/%s-handoff.md" % day, 1
         while self.project.has(path):
@@ -686,6 +730,8 @@ class Plan:
             print("  conflict: %s: %s" % (i.path, i.note))
         if self.tracker and self.tracker.done:
             print("  done tasks to move to Done: %d" % len(self.tracker.done))
+        if self.unranked:
+            print("  needs the owner: a ranking session, and new task IDs (suggested project code: %s)" % self.code)
         branches = self.project.task_branches()
         if branches:
             print("  unmerged task branches: " + ", ".join(branches))
@@ -833,6 +879,182 @@ def quote(text):
     return text if re.match(r"[\w@%+=:,./-]+$", text) else "'" + text.replace("'", "'\\''") + "'"
 
 
+# --- New task IDs ------------------------------------------------------------------------
+
+def read_map(path):
+    """{old number: (new ID, new title or "")}"""
+    found = OrderedDict()
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            if not line.strip() or line.startswith("#"):
+                continue
+            cells = [c.strip() for c in line.rstrip("\r\n").split("\t")]
+            if len(cells) not in (2, 3) or not re.match(r"T-\d+$", cells[0]) or not re.match(NEW_ID + "$", cells[1]):
+                raise Stop("line %d of the map isn't an old ID, a tab, a new ID and optionally a tab and a title: %s" % (n, line.strip()))
+            if "|" in "".join(cells):
+                raise Stop("line %d of the map has a |, which would break the table" % n)
+            if int(cells[0][2:]) in found:
+                raise Stop("%s is in the map twice" % cells[0])
+            found[int(cells[0][2:])] = (cells[1], cells[2] if len(cells) == 3 else "")
+    new = [task for task, _ in found.values()]
+    for task in new:
+        if new.count(task) > 1:
+            raise Stop("two tasks would become %s" % task)
+    return found
+
+
+def rename_rows(lines, names):
+    """Renames the rows of every table in the tracker, in place. Returns [(number, title before, title after)]."""
+    found, prev, table, fence, comment = [], None, None, False, False
+    for i, line in enumerate(lines):
+        if re.match(r"[ \t]*```", line):
+            fence, prev, table = not fence, None, None
+        elif fence:
+            pass
+        elif comment:
+            comment = "-->" not in line
+        elif "<!--" in line and "-->" not in line:
+            comment, prev, table = True, None, None
+        elif not line.lstrip().startswith("|"):
+            prev = table = None
+        elif table is None and prev is not None and re.match(r"[-:| \t]+$", line) and "-" in line:
+            table = [plain(c).lower() for c in split_row(lines[prev])]
+        elif table is None:
+            prev = i
+        else:
+            cells, at = split_row(line), table.index("id") if "id" in table else 0
+            m = re.match(r"T-(\d+)(?![A-Za-z0-9])", plain(cells[at])) if len(cells) > at else None
+            if not m or int(m.group(1)) not in names:
+                continue
+            number = int(m.group(1))
+            if number in [n for n, _, _ in found]:
+                raise Stop("%s is in the tracker twice: fix that first" % m.group(0))
+            new, title = names[number]
+            cells[at] = "%s (was %s)" % (new, m.group(0))
+            item = next((table.index(c) for c in ("item", "task", "title", "idea") if c in table), None)
+            old = cells[item] if item is not None and item < len(cells) else ""
+            if title and old and plain(old) != title:
+                # The old title may say more than the new one, so it goes into the notes.
+                notes = next((k for k, c in enumerate(table) if c == "notes"), None)
+                if notes is None:
+                    notes = next((k for k, c in enumerate(table) if re.search(r"\b(pr|sha|link)\b", c)), None)
+                if notes is None:
+                    raise Stop("%s: no Notes column to keep the old title in; leave its new title out of the map" % m.group(0))
+                cells += [""] * (notes + 1 - len(cells))
+                if not cells[notes]:
+                    cells[notes] = old
+                elif table[notes] == "notes":
+                    cells[notes] = "%s. %s" % (old.rstrip("."), cells[notes])
+                else:
+                    cells[notes] = "%s · %s" % (cells[notes], old)
+                cells[item] = title
+            lines[i] = join_row(cells)
+            found.append((number, plain(old), title or plain(old)))
+    return found
+
+
+def area_codes(lines):
+    """The codes in the tracker's Areas table."""
+    for i, line in enumerate(lines[:-1]):
+        if line.lstrip().startswith("|") and plain(split_row(line)[0]).lower() == "code" and re.match(r"[-:| \t]+$", lines[i + 1]):
+            rows = []
+            for row in lines[i + 2:]:
+                if not row.lstrip().startswith("|"):
+                    break
+                rows.append(plain(split_row(row)[0]))
+            return rows
+    return []
+
+
+def cmd_rename(kit, args):
+    if len(args.dirs) != 1 or args.all or not args.map:
+        raise Stop("rename takes one project folder and --map FILE")
+    root, names = os.path.abspath(args.dirs[0]), read_map(args.map)
+    # Tracked and new files, not ignored ones. Symlinks are left alone.
+    listed = git(root, "ls-files", "-z", "-co", "--exclude-standard", "--", "*.md").stdout.decode("utf-8", "surrogateescape").split("\0")
+    files = sorted(set(f for f in listed if f and os.path.isfile(os.path.join(root, f)) and not os.path.islink(os.path.join(root, f))))
+    if TRACKER not in files:
+        raise Stop("no %s in %s" % (TRACKER, root))
+    texts = {f: read(os.path.join(root, f)).decode("utf-8", "surrogateescape") for f in files}
+
+    # The tracker's rows. They stay in their order: that is the ranking the owner agreed.
+    before = texts[TRACKER]
+    eol = "\r\n" if "\r\n" in before else "\n"
+    lines = before.replace("\r\n", "\n").split("\n")
+    code, areas = re.search(CODE_LINE, before), area_codes(lines)
+    if not code or not areas:
+        raise Stop("the tracker needs its project code and Areas table first (docs/process/naming.md)")
+    taken = set(re.findall(r"(?m)^[ \t]*\|[ *]*(%s)" % NEW_ID, before))
+    for new, _ in names.values():
+        if new in taken:
+            raise Stop("%s is already in the tracker" % new)
+        if new.split("-")[0] != code.group(1):
+            raise Stop("%s doesn't start with the tracker's project code, %s" % (new, code.group(1)))
+        if new.split("-")[1] not in areas:
+            raise Stop("%s: add the area %s to the tracker's Areas table first" % (new, new.split("-")[1]))
+    rows = rename_rows(lines, names)
+    missing = sorted(set(names) - set(n for n, _, _ in rows))
+    if missing:
+        raise Stop("not in a table of the tracker: " + ", ".join("T-%03d" % n for n in missing))
+    texts[TRACKER] = eol.join(lines)
+
+    # Notes and plans of open tasks move with them. Archived ones keep their names.
+    moves = {}
+    for f in files:
+        folder, name = posixpath.split(f)
+        m = re.match(r"T-(\d+)((?:-.*)?\.md)$", name)
+        if folder in ("docs/tasks", "docs/phases") and m and int(m.group(1)) in names:
+            moves[f] = "%s/%s%s" % (folder, names[int(m.group(1))][0], m.group(2))
+            if os.path.lexists(os.path.join(root, moves[f])) or list(moves.values()).count(moves[f]) > 1:
+                raise Stop("%s already exists" % moves[f])
+
+    def swap(text):
+        # Not in branch names, paths and URLs (feat/T-012-x), nor where the old number is the point.
+        return re.sub(r"(?<![\w.-])(?<![A-Za-z_./-]/)(?<!\(was )T-(\d+)(?![\w-]|\.md)",
+                      lambda m: names[int(m.group(1))][0] if int(m.group(1)) in names else m.group(0), text)
+
+    def links(text, f):
+        def fix(m):
+            path, tail = re.match(r"([^#?]*)(.*)", m.group(2)).groups()
+            goal = posixpath.normpath(posixpath.join(posixpath.dirname(f), path)) if path else ""
+            return m.group(1) + (posixpath.relpath(moves[goal], posixpath.dirname(f) or ".") + tail if goal in moves else m.group(2))
+        text = re.sub(r"(\]\()([^() \t\r\n]+)", fix, text)
+        text = re.sub(r"(?m)^(\[[^\]\n]+\]:[ \t]*)(\S+)", fix, text)
+        for old, new in moves.items():   # paths in plain text, such as `docs/tasks/T-012.md`
+            text = re.sub(r"(?<![\w./-])%s(?![\w-])" % re.escape(old), lambda m, new=new: new, text)
+        return text
+
+    # Numbers change only where the current state is written. Decisions, archived notes and lessons
+    # say what was true then; "(was T-012)" in the tracker explains their numbers.
+    original, changed = dict(texts, **{TRACKER: before}), []
+    for f in files:
+        after = links(texts[f], f)
+        if f in (TRACKER, HANDOFF, "PROJECT_STATUS.md", "docs/roadmap.md") or f.startswith(("docs/tasks/", "docs/phases/")):
+            after = swap(after)
+        if after != original[f] or f in moves:
+            changed.append((f, moves.get(f, f), after))
+
+    for number, old, title in rows:
+        print("  T-%03d -> %-14s %s" % (number, names[number][0], title) + ("" if old == title else "   (was: %s)" % old))
+    left = sorted(set(re.findall(r"(?m)^[ \t]*\|[ *]*(T-\d+)", texts[TRACKER])))
+    if left:
+        print("  not in the map, so unchanged: " + ", ".join(left))
+    print("  files:")
+    for f, new, after in changed:
+        pairs = zip(original[f].split("\n"), after.split("\n"))
+        print("    %s: %d line(s)" % (f if f == new else "%s -> %s" % (f, new), sum(1 for a, b in pairs if a != b)))
+    if not args.write:
+        print("\nPreview only, nothing was changed. Run it again with --write to do it.")
+        return 0
+    for f, new, after in changed:
+        if f != new and git(root, "mv", "--", f, new, check=False).returncode:
+            os.rename(os.path.join(root, f), os.path.join(root, new))
+        write(root, new, after.encode("utf-8", "surrogateescape"))
+    print("\n%d task(s) renamed, nothing committed. Read `git diff HEAD`, then run scripts/check-context.sh." % len(rows))
+    return 0
+
+
+
 def cmd_snapshot(kit, args):
     """history/<version>/ holds the template files that changed in that version."""
     before = {}
@@ -865,13 +1087,16 @@ def cmd_snapshot(kit, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("plan", "apply", "snapshot"))
+    parser.add_argument("command", choices=("plan", "apply", "rename", "snapshot"))
     parser.add_argument("dirs", nargs="*")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--status", action="append", default=[])
     parser.add_argument("--base")
     parser.add_argument("--from", dest="from_version")
     parser.add_argument("--name")
+    parser.add_argument("--code")
+    parser.add_argument("--map")
+    parser.add_argument("--write", action="store_true")
     parser.add_argument("--worktree")
     parser.add_argument("--no-fetch", action="store_true")
     parser.add_argument("--check", action="store_true")
@@ -885,7 +1110,7 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="backslashreplace")   # names and statuses can hold anything
     try:
-        return {"plan": cmd_plan, "apply": cmd_apply, "snapshot": cmd_snapshot}[args.command](Kit(), args)
+        return {"plan": cmd_plan, "apply": cmd_apply, "rename": cmd_rename, "snapshot": cmd_snapshot}[args.command](Kit(), args)
     except Stop as e:
         print("update: %s" % e, file=sys.stderr)
         return 1

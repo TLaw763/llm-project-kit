@@ -7,6 +7,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.com GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.com
 export GIT_CONFIG_GLOBAL=/dev/null TMPDIR="$tmp"
 py="${PYTHON:-python3}" kit="$root/skills/new-project"
+export PROJECT_KIT_REGISTRY="$tmp/reg.md"   # never this machine's own
 
 fail() { echo "update: $*" >&2; exit 1; }
 has() { grep -qF -- "$2" <<<"$1" || fail "expected '$2' in: $1"; }
@@ -16,7 +17,7 @@ update() { "$py" "$root/skills/update-project/update.py" "$@"; }
 # old <version> <folder> <name>: a project as that release scaffolded it, with a remote.
 old() {
   local v; mkdir -p "$2"
-  for v in 1.0.0 1.0.1 1.1.0 1.3.0; do
+  for v in 1.0.0 1.0.1 1.1.0 1.3.0 1.5.0 1.6.0; do
     cp -R "$kit/history/$v/." "$2/"
     [ "$v" != "$1" ] || break
   done
@@ -46,7 +47,7 @@ has "$(cat "$tmp/new/.project-kit")" 'name: A & B / C'
 
 # Every release, unedited, ends up with the files of a new project.
 bash "$kit/scaffold.sh" "$tmp/want" 'Demo One' >/dev/null
-for v in 1.0.0 1.0.1 1.1.0 1.3.0; do
+for v in 1.0.0 1.0.1 1.1.0 1.3.0 1.6.0; do
   old "$v" "$tmp/p-$v" 'Demo One'
   before="$(git -C "$tmp/p-$v" for-each-ref; git -C "$tmp/p-$v" status --porcelain; ls -a "$tmp/p-$v")"
   has "$(update plan "$tmp/p-$v")" "kit version: $v (worked out"
@@ -54,8 +55,11 @@ for v in 1.0.0 1.0.1 1.1.0 1.3.0; do
   apply "$tmp/p-$v" "$tmp/w-$v"; is "$rc" 0 "apply from $v: $out"
   while IFS= read -r f; do
     case "$f" in ./context/working-rules.md|./docs/product-scope.md|./README.md) continue ;; esac   # the project's own files
-    sed -e 's/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/DAY/g' "$tmp/want/$f" > "$tmp/x"
-    sed -e 's/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/DAY/g' "$tmp/w-$v/$f" | cmp -s - "$tmp/x" || fail "$v: $f differs from a new project"
+    # Since 1.3.0 the handoff is the project's own text too.
+    case "$v$f" in 1.[3-9]*./context/SESSION-HANDOFF.md) is "$(cat "$tmp/w-$v/$f")" "$(cat "$tmp/p-$v/$f")" 'the handoff'; continue ;; esac
+    # PROJECT_STATUS.md is the project's own, so it keeps the bootstrap's old number.
+    sed -e 's/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/DAY/g' -e 's/^| DO-FND-01 |.*/BOOTSTRAP/' -e 's/DO-FND-01/T-001/' "$tmp/want/$f" > "$tmp/x"
+    sed -e 's/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/DAY/g' -e 's/^| DO-FND-01 |.*/BOOTSTRAP/' "$tmp/w-$v/$f" | cmp -s - "$tmp/x" || fail "$v: $f differs from a new project"
     [ ! -x "$tmp/want/$f" ] || [ -x "$tmp/w-$v/$f" ] || [ "$v" != 1.0.0 ] || case "$f" in *next-task.sh|*archive.sh|*task-reminder.sh) fail "$f is not executable" ;; esac
   done < <(cd "$tmp/want" && find . -type f)
   (cd "$tmp/w-$v" && bash scripts/check-context.sh >/dev/null) || fail "check-context after updating from $v"
@@ -67,8 +71,9 @@ apply "$tmp/p-1.1.0" "$tmp/again"; is "$rc" 1 'second update'; has "$out" "chore
 [ ! -e "$tmp/again" ] || fail 'a refused update left a worktree'
 
 # An edit at the top of every kit file survives, and the kit's changes arrive too.
+# (Not the slice plan: 1.8.0 changed its first line, so an edit right above it is a real conflict.)
 old 1.1.0 "$tmp/e" Demo; cd "$tmp/e"
-git ls-files | grep -vE '^(\.claude/settings\.json|docs/tracker\.md|context/)' | while IFS= read -r f; do { echo '# my own line'; cat "$f"; } > "$tmp/x"; cp "$tmp/x" "$f"; done
+git ls-files | grep -vE '^(\.claude/settings\.json|docs/tracker\.md|docs/templates/slice-plan\.md|context/)' | while IFS= read -r f; do { echo '# my own line'; cat "$f"; } > "$tmp/x"; cp "$tmp/x" "$f"; done
 "$py" - <<'PY'
 import json
 p = ".claude/settings.json"; s = json.load(open(p))
@@ -78,7 +83,7 @@ json.dump(s, open(p, "w"), indent=4)
 PY
 push . edits
 apply "$tmp/e" "$tmp/we"; is "$rc" 0 "edits: $out"
-git ls-files | grep -vE '^(\.claude/settings\.json|docs/tracker\.md|context/)' | while IFS= read -r f; do
+git ls-files | grep -vE '^(\.claude/settings\.json|docs/tracker\.md|docs/templates/slice-plan\.md|context/)' | while IFS= read -r f; do
   is "$(head -n 1 "$tmp/we/$f")" '# my own line' "the edit in $f"
   sed 1d "$tmp/we/$f" > "$tmp/x"
   case "$f" in README.md|PROJECT_STATUS.md|docs/product-scope.md|docs/architecture.md|docs/roadmap.md|docs/decision-register.md) cmp -s "$tmp/we/$f" "$f" || fail "$f is the project's own" ;;
@@ -161,7 +166,7 @@ has "$got" '| T-001 | A \| b | feat | P1 | | | todo | AI | | | [x](a.md) | keep 
 has "$got" '| T-003 | Later | feat | P2 | | | blocked (was: Parked for Q3) | Both | | | | | |'
 has "$got" '| T-004 | Short | fix | P0 | | | in progress | | | | | | |'
 has "$got" '| T-090 | an idea | planned | |'; has "$got" '**Pin:** _none_'
-has "$got" 'Our own rule: ask Sam first.'; has "$got" '- **Urgency:**'
+[[ "$got" == *$'Our own rule: ask Sam first.\n\n## Project code and areas\n\n**Project code:** DEM'* ]] || fail 'the areas section'; has "$got" '- **Urgency:**'
 has "$got" '| **T-002** | Shipped | 2026-12-04 | #12 · [plan](archive/T-002-plan.md) · all good |'
 has "$got" '| T-005 | Also shipped | 2026-12-01 | by Sam |'
 is "$(grep -c 'T-006 | Other table' <<<"$got")" 1 'second table'
@@ -200,9 +205,8 @@ rc=0; out="$(update plan . 2>&1)" || rc=$?; is "$rc" 1 'an older edition'; has "
 mkdir -p "$tmp/mono"; git -C "$tmp/mono" init -qb main; cp -R "$tmp/e" "$tmp/mono/[1] sub"; mv "$tmp/mono/[1] sub/.git" "$tmp/unused"; save "$tmp/mono" sub
 apply "$tmp/mono/[1] sub" "$tmp/wm"; is "$rc" 0 "subfolder: $out"
 [ -f "$tmp/wm/[1] sub/scripts/next-task.sh" ] && [ ! -e "$tmp/wm/scripts" ] || fail 'subfolder paths'
-export PROJECT_KIT_REGISTRY="$tmp/reg.md"
 bash "$kit/registry.sh" add Mono "$tmp/mono/[1] sub" - x >/dev/null; bash "$kit/registry.sh" add Want "$tmp/want" - x >/dev/null
-rc=0; out="$(update plan --all)" || rc=$?; has "$out" "($tmp/mono/[1] sub)"
+rc=0; out="$(update plan --all)" || rc=$?; has "$out" "($tmp/mono/[1] sub)"; has "$out" 'needs the owner: a ranking session, and new task IDs (suggested project code: DEM)'
 out="$(bash "$kit/registry.sh" status)"; has "$out" "kit: from before 1.4.0 ($now is installed"; has "$out" "kit: $now"
 
 # Tasks move to Done with the kit's archive.sh, never with a script of the project's own.
@@ -255,6 +259,49 @@ old 1.1.0 "$tmp/w" Demo; cd "$tmp/w"; printf '* -text\n' > .gitattributes; sed '
 for f in AGENTS.md docs/tracker.md; do { sed 's/$/\r/' "$f"; [ $f != AGENTS.md ] || printf 'mine\r\n'; } > "$tmp/x"; cp "$tmp/x" "$f"; done; push . crlf
 apply "$tmp/w" "$tmp/ww"; is "$rc" 0 "CRLF: $out"
 for f in AGENTS.md docs/tracker.md; do is "$(grep -vc $'\r$' "$tmp/ww/$f" || true)" 0 "CRLF in $f"; done
+
+# New task IDs: a preview changes nothing; then the rows keep their order, and links still work.
+old 1.6.0 "$tmp/r" 'Re Name'; cd "$tmp/r"
+"$py" - <<'PY'
+p = "docs/tracker.md"; s = open(p).read(); head, rest = s.split("## Active", 1)
+rows = """| T-002 | Second, a title that says a lot more than it needs to | feat | P1 | | | todo | AI | T-001 | `feat/T-002-x` | [plan](phases/T-002-plan.md) | see T-001 |
+| T-001 | First | feat | P1 | | | todo | AI | | | | |
+| T-003 | Left alone | feat | P2 | | | todo | AI | T-0010, D-001 | | | |
+"""
+at = rest.index("| T-001 |"); end = rest.index("\n", at) + 1
+open(p, "w").write(head + "## Active" + rest[:at] + rows + rest[end:])
+open("docs/tasks/T-002.md", "w").write("# T-002 after T-001, branch feat/T-002-x, [tracker](../tracker.md)\n")
+open("docs/phases/T-002-plan.md", "w").write("[note](../tasks/T-002.md) `docs/tasks/T-002.md`\n")
+open("context/gotchas.md", "a").write("\nT-002 taught us this, see [note](../docs/tasks/T-002.md).\n")
+PY
+push . tasks; apply "$tmp/r" "$tmp/wr"; is "$rc" 0 "before renaming: $out"; has "$out" 'hold the ranking session'; has "$out" 'project code: RN'
+cd "$tmp/wr"; save . update
+renames() { rc=0; out="$(update rename . --map "$tmp/map" "$@" 2>&1)" || rc=$?; }
+has "$(cat docs/tracker.md)" '**Project code:** RN'
+sed 's/^| FND |.*/&@| ABC | Another |/' docs/tracker.md | tr '@' '\n' > "$tmp/x"; cp "$tmp/x" docs/tracker.md; save . areas
+refuses() { printf "$1" > "$tmp/map"; renames --write; is "$rc" 1 "map $1"; has "$out" "$2"; is "$(git status --porcelain)" '' 'a refused rename changes nothing'; }
+refuses 'T-002\tRN-ZZ-01\n' 'add the area ZZ'; refuses 'T-002\tXX-ABC-01\n' "doesn't start with the tracker's project code"
+refuses 'T-002\tRN-ABC-01\nT-001\tRN-ABC-01\n' 'two tasks would become'; refuses 'T-077\tRN-ABC-01\n' 'not in a table of the tracker: T-077'
+refuses 'T-002 RN-ABC-01\n' 'line 1 of the map'
+printf 'T-001\tRN-FND-01\nT-002\tRN-ABC-01\tSecond\n' > "$tmp/map"
+renames; is "$rc" 0 "preview: $out"; has "$out" 'Preview only'; has "$out" 'not in the map, so unchanged: T-003'; is "$(git status --porcelain)" '' 'a preview changes nothing'
+renames --write; is "$rc" 0 "rename: $out"; got="$(cat docs/tracker.md)"
+has "$got" '| RN-ABC-01 (was T-002) | Second | feat | P1 | | | todo | AI | RN-FND-01 | `feat/T-002-x` | [plan](phases/RN-ABC-01-plan.md) | Second, a title that says a lot more than it needs to. see RN-FND-01 |'
+has "$got" '| T-0010, D-001 |'
+is "$(grep -oE '^\| (RN-[A-Z]+-[0-9]+|T-[0-9]+)' docs/tracker.md | tr -d '|\n')" ' RN-ABC-01 RN-FND-01 T-003' 'the rows keep their order'
+is "$(cat docs/tasks/RN-ABC-01.md)" '# RN-ABC-01 after RN-FND-01, branch feat/T-002-x, [tracker](../tracker.md)' 'the note'
+is "$(cat docs/phases/RN-ABC-01-plan.md)" '[note](../tasks/RN-ABC-01.md) `docs/tasks/RN-ABC-01.md`' 'the plan'
+has "$(tail -n 1 context/gotchas.md)" 'T-002 taught us this, see [note](../docs/tasks/RN-ABC-01.md).'
+bash scripts/check-context.sh >/dev/null || fail 'check-context after renaming'
+has "$(bash scripts/next-task.sh T-001)" 'RN-FND-01'
+# A chosen code, and one that another project has.
+cd "$tmp/r"; apply "$tmp/r" "$tmp/wr2" --code 'x'; is "$rc" 1 'a bad code'; has "$out" 'capital letters'
+bash "$kit/scaffold.sh" "$tmp/code" Taken TKN >/dev/null; bash "$kit/registry.sh" add Taken "$tmp/code" - x >/dev/null
+rc=0; out="$(update plan . --code TKN 2>&1)" || rc=$?; is "$rc" 1 'a code in use'; has "$out" 'TKN is already used by'
+# An update that isn't merged yet has taken its code: in its worktree, and then on its branch.
+old 1.6.0 "$tmp/q1" Quartz; bash "$kit/registry.sh" add Quartz "$tmp/q1" - x >/dev/null; apply "$tmp/q1" "$tmp/wq"; has "$out" 'project code: QUA'
+is "$(bash "$kit/project-code.sh" suggest Quarry)" QUAR 'a code in a worktree'
+save "$tmp/wq" update; git -C "$tmp/q1" worktree remove "$tmp/wq"; is "$(bash "$kit/project-code.sh" suggest Quarry)" QUAR 'a code on an update branch'
 
 is "$(cd "$kit/template" && find . -type f -exec cksum {} + | sort)" "$template" "the plugin's template is untouched"
 echo "update: all good"

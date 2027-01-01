@@ -4,7 +4,7 @@
 
 > Rules for this file (assistant):
 > - A short summary of the **project** for whoever comes next, whatever their task. Rewrite it; it isn't a log. Limit: 8 KB.
-> - Where a **task** stands goes in `docs/tasks/T-NNN.md`. What's next comes from `bash scripts/next-task.sh`. Don't repeat either here.
+> - Where a **task** stands goes in `docs/tasks/<ID>.md`. What's next comes from `bash scripts/next-task.sh`. Don't repeat either here.
 > - Use absolute dates, PR numbers and commit SHAs. The owner's decisions go in the decision register, in their words.
 
 ## First thing next session
