@@ -42,6 +42,12 @@ grep -q 'Bootstrap' <<<"$out"
 grep -q 'Project lessons' "$tmp/p/context/lessons.md"
 grep -q 'context/lessons.md' "$tmp/p/scripts/check-context.sh"
 
+# The orchestration policy is scaffolded, AGENTS.md points to it, and the skill's fallback path exists.
+[ -f "$tmp/p/docs/process/orchestration.md" ]
+grep -q 'docs/process/orchestration.md' "$tmp/p/AGENTS.md"
+[ -f "$root/skills/orchestrate/../new-project/template/docs/process/orchestration.md" ]
+grep -qF '../new-project/template/docs/process/orchestration.md' "$root/skills/orchestrate/SKILL.md"
+
 # Plugin hooks: valid JSON; outside a kit project the start hook offers new-project, inside it stays quiet.
 python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$root/hooks/hooks.json"
 export PROJECT_KIT_LESSONS_DIR="$tmp/lessons"
