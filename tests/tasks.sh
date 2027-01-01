@@ -228,6 +228,14 @@ proof refused 'Only if the owner decides' "$need accepted
 $waive owner, 2026-06-09:"
 proof refused 'Only if the owner decides' "$need accepted
 $waive too slow to test"
+proof refused 'names more than one level' "$need built and tested
+$got built: make"
+proof refused 'names more than one level' "$need tested, then accepted by the owner
+$got accepted: owner, 2026-06-09"
+for text in 'owner has not been asked yet' 'owner: no' 'owner, soon: no device' 'owner, 2026-06-09: "<their reason>"'; do
+  proof refused 'Only if the owner decides' "$need accepted
+$waive $text"
+done
 proof archived 'proof waived by the owner' "$need real use
 $got tested: 31/31
 $waive owner, 2026-06-09: \"no test device until July\""

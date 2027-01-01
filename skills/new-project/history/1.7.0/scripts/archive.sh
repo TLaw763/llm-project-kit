@@ -61,6 +61,12 @@ function rank(s,   i) {
   for (i = 1; i <= N; i++) if (index(s, LEVEL[i]) == 1 && substr(s, length(LEVEL[i]) + 1, 1) !~ /[a-z0-9]/) { LEN = length(LEVEL[i]); return i }
   return 0
 }
+# Whether the text names a level other than the one it starts with.
+function several(s, r,   i) {
+  s = " " tolower(s) " "
+  for (i = 1; i <= N; i++) if (i != r && s ~ ("[^a-z0-9]" LEVEL[i] "[^a-z0-9]")) return 1
+  return 0
+}
 # What is left without leading punctuation; an unfilled <placeholder> counts as nothing.
 function text(s) { gsub(/–|—/, " ", s); sub(/^[ \t:;,.()-]+/, "", s); return s ~ /^</ ? "" : s }
 BEGIN { N = split("built,tested,integrated,real use,accepted", LEVEL, ",") }
@@ -74,18 +80,19 @@ comment { if (/-->/) comment = 0; next }
   sub(/^[^:]*:[ \t]*/, "", s)
   if (low ~ /^proof needed/) {
     if (text(s) == "" && s !~ /^</ || tolower(s) ~ /^none([^a-z]|$)/) next
-    r = rank(s); if (!r) unknown = s; else if (r > need) need = r
+    r = rank(s); if (!r) unknown = s; else if (several(s, r)) many = s; else if (r > need) need = r
   } else if (low ~ /^proof reached/) {
     r = rank(s); if (!r) next
     if (text(substr(s, LEN + 1)) != "") { if (r > have) have = r } else if (r > bare) bare = r
-  } else if (tolower(s) ~ /^owner([^a-z]|$)/) {
-    s = substr(s, 6); gsub(/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/, "", s)
+  } else if (sub(/^[Oo]wner[ \t]*,[ \t]*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][ \t]*:[ \t"]*/, "", s)) {
+    # Only "owner, <date>: <reason>" waives; "owner has not been asked yet" does not.
     if (text(s) ~ /[^ \t".]/) waived = 1
   }
 }
 END {
-  if (waived) exit (unknown != "" || need > have) ? 3 : 0
+  if (waived) exit (unknown != "" || many != "" || need > have) ? 3 : 0
   if (unknown != "") { print "\"" unknown "\" is not a level (built, tested, integrated, real use, accepted, or none)"; exit 4 }
+  if (many != "") { print "\"" many "\" names more than one level; write only the highest, it includes the ones before it"; exit 4 }
   if (need <= have) exit 0
   print "it needs \"" LEVEL[need] "\" and " (bare >= need ? "says so without evidence" : have ? "has reached \"" LEVEL[have] "\"" : "records no proof yet")
   exit 4
@@ -95,7 +102,7 @@ END {
     3) ref="$ref · proof waived by the owner"; echo "note:    proof waived by the owner, see $to" ;;
     4) die "$id is not proven yet, $f: $why.
   Do the check and record it there as:  - **Proof reached:** <level>: <what ran, the result, date>
-  Only if the owner decides to go without:  - **Proof waived:** owner, <date>: <their reason>" ;;
+  Only if the owner decides to go without:  - **Proof waived:** owner, YYYY-MM-DD: <their reason>" ;;
     *) die "cannot read the proof in $f" ;;
   esac
 done < "$moves"
