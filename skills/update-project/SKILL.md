@@ -56,7 +56,8 @@ python3 "<base directory>/update.py" rename "<worktree>" --map "<map file>" --wr
 ```
 
    The old number stays in the tracker (`APP-PAY-05 (was T-012)`), so old branches and PRs still lead to the task. Decisions, archived notes and lessons keep the old numbers on purpose.
-4. Set the agreed priorities and needs, put the open rows in the agreed order (the script never moves rows), and put the date in **Ranking agreed**. Check that `bash scripts/next-task.sh` names the task the owner expects.
+4. Look for the project's own scripts, data files and how-to text that expect `T-` numbers: `git grep -nE 'T-[0-9\[\\]' -- ':!*.md'`, and the text above `## Active`. The rename only changes the kit's Markdown files. Adapt them in the same PR, and compare their output before and after.
+5. Set the agreed priorities and needs, put the open rows in the agreed order (the script never moves rows), and put the date in **Ranking agreed**. Check that `bash scripts/next-task.sh` names the task the owner expects.
 
 If the owner wants to do this later, `T-012` keeps working: say so in the PR and log it as a task.
 
