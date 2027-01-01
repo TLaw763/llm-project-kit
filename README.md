@@ -45,7 +45,7 @@ Then restart Claude Code, or run `/reload-plugins` in an open session. Projects 
 
 ### It starts by itself when a project starts
 
-You don't have to remember to call it. The plugin's session-start hook adds one short instruction to every session that isn't already in a kit project: once a conversation turns into planning a new project (a new app, site, tool or platform, or combining or rebuilding existing projects), the assistant asks once, *"Want me to set it up with the project kit now?"*. On yes, `new-project` leads the inception and carries over what was already discussed. On no, it doesn't ask again that session.
+You don't have to remember to call it. The plugin's session-start hook adds one short instruction to every session that isn't already in a kit project: when a new project comes up (a new app, site, tool or platform, or combining or rebuilding existing projects), the assistant first checks the idea in a few lines: what it's really for, whether something already does it, the simplest way to get it, what it costs to keep running, and whether it would do it. "Don't build this" is a normal answer. If you go ahead, it asks once, *"Want me to set it up with the project kit now?"*. On yes, `new-project` leads the inception and carries over what was already discussed. On no, it doesn't ask again that session. Inside a project, a big new idea gets the same short check.
 
 ### Lessons improver (opt-in)
 

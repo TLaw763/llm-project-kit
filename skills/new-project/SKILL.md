@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Project inception. Sets up the project system (AGENTS.md, status, session handoff, decision register, tracker, lessons, handover docs) in a new or existing project, registers it, and leads the bootstrap (interview, decisions, plan, first handoff). Use as soon as planning starts for a new project, including when the user wants to build, start or create a new app, site, tool, service or platform, to combine or rebuild existing projects into a new one ("take X and Y and make a new platform"), or says "set up the project kit", "bootstrap this project", or wants an existing repo managed across sessions. Offer it first with one yes/no question unless the user asked for it by name. Any tech stack.
+description: Project inception. Sets up the project system (AGENTS.md, status, session handoff, decision register, tracker, lessons, handover docs) in a new or existing project, registers it, and leads the bootstrap (interview, decisions, plan, first handoff). Use as soon as planning starts for a new project, including when the user wants to build, start or create a new app, site, tool, service or platform, to combine or rebuild existing projects into a new one ("take X and Y and make a new platform"), or says "set up the project kit", "bootstrap this project", or wants an existing repo managed across sessions. Checks a new idea in a few lines before any setup, then offers itself with one yes/no question unless the user asked for it by name. Any tech stack.
 ---
 
 # New project (or adopt an existing one)
@@ -14,7 +14,17 @@ This skill's base directory holds:
 
 Keep the owner informed with one-line progress notes. Commit after each step so an interrupted session can resume from git.
 
-## 0. Offer, then lead
+## 0. Check the idea, offer, then lead
+
+**Check a new idea first**, at its first mention and before any setup, plan or interview. Skip this if it was already done in the conversation, or if the project already exists and only needs the kit. Look before you answer (the owner's registered projects, existing tools), then say in a few lines:
+
+1. What is this really for?
+2. Does something already do it?
+3. What is the simplest way to get it?
+4. What will it cost to keep running (money, upkeep, attention)?
+5. Would you do it? "Don't build this" is a normal answer; say so when it's true.
+
+Ask two questions at most, and only if the answer could change your advice. Say what you didn't check. This isn't the interview: that comes in step 5, and doesn't ask these things again. Then the owner decides. If they drop the idea, stop here and set nothing up.
 
 If this skill started because a conversation turned into planning a new project (the owner didn't ask for the kit by name), offer it once in one yes/no question, for example:
 
@@ -22,7 +32,7 @@ If this skill started because a conversation turned into planning a new project 
 
 - **No:** carry on without it and don't offer again this session.
 - **Yes**, or the owner asked by name: take the lead through the steps below. Then:
-  - **Carry over what was already discussed.** Ideas, constraints and choices from earlier in the conversation go into `docs/product-scope.md`, the decision register (owner's words and today's date) and `inbox/` notes. Don't ask again what the owner already said.
+  - **Carry over what was already discussed**, the idea check included. Ideas, constraints and choices from earlier in the conversation go into `docs/product-scope.md`, the decision register (owner's words and today's date) and `inbox/` notes. Don't ask again what the owner already said.
   - **Reference projects.** If the new project draws on existing repos (combining, rebuilding or replacing them), list them in `docs/product-scope.md` under "What exists already" with their paths, and ask once whether they are a **feature reference only** (write new code; don't copy it) or a **code source**. Record the answer as a decision. Read them; don't change them.
 
 ## 1. Work out the mode, folder and name
