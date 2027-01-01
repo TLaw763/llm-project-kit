@@ -97,7 +97,7 @@ docs/
 inbox/                     dump scattered notes here for the bootstrap session to sort
 scripts/
   next-task.sh             works out the one next task from the tracker
-  archive.sh               archives a finished task and fixes the links
+  archive.sh               archives a finished task and fixes the links; refuses one without the proof it needs
   check-context.sh         checks the context files are consistent (CI runs it)
 .claude/                   permissions, the briefing and task-reminder hooks, slash commands
 .github/                   PR template and CI
@@ -143,7 +143,7 @@ These come from running a multi-repo project this way for months:
 3. **Keep the notes short.** A session reads one project summary and one task's note, 8 KB each at most. Finished ones are archived. A handoff that grows to 60 KB stops being read properly, and `check-context.sh` fails the build before that happens.
 4. **Use absolute dates and exact references.** `2026-11-13`, `PR #12`, commit `a1b2c3d`. Never "yesterday" or "the last PR".
 5. **Commands must be copy-pasteable,** one short line each. No `<placeholders>`. Say which machine and which shell.
-6. **Say what's verified and what isn't.** "Built and unit-tested; not yet checked on a phone" is a complete, honest status.
+6. **Say what's verified and what isn't.** "Built and unit-tested; not yet checked on a phone" is a complete, honest status. A task's note can say how much proof it needs, and the task stays open until it has it or you waive it.
 7. **Reality beats the handoff.** Every session checks git and the PRs before trusting the notes.
 8. **Handover docs are tested, not assumed.** A fresh session with only the docs has to get the project running.
 9. **Decide while planning, review at the end.** An agreed plan is the go for all of its merges. Releases wait for one wrap-up. Without an agreed plan, nothing merges until you say so.

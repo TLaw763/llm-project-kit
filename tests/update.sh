@@ -213,6 +213,13 @@ apply "$tmp/o" "$tmp/wo"; is "$rc" 3 'own archive.sh'; [ ! -e "$tmp/wo/RAN" ] ||
 has "$(sed -n '/^## Done/,$p' "$tmp/wo/docs/tracker.md")" '| T-001 | Bootstrap'
 is "$(ls -A "$tmp/wo/scripts" | tr '\n' ' ')" 'archive.sh check-context.sh next-task.sh ' 'no leftover script'
 
+# A done task whose note asks for more proof than it has stays where it is, and the update says so.
+old 1.3.0 "$tmp/v" Demo; cd "$tmp/v"
+sed 's/| todo | Both |/| done | Both |/' docs/tracker.md > "$tmp/x"; cp "$tmp/x" docs/tracker.md
+echo '- **Proof needed:** tested' > docs/tasks/T-001.md; push . unproven
+apply "$tmp/v" "$tmp/wv"; is "$rc" 3 'unproven task'; has "$out" 'T-001 was not moved to Done: archive: T-001 is not proven yet'
+[ -f "$tmp/wv/docs/tasks/T-001.md" ] || fail 'the unproven note stays open'
+
 # An old project that only got the new files (scaffold.sh run again) is still an old one.
 old 1.1.0 "$tmp/h" Demo; cd "$tmp/h"; printf '\n### 2026-12-04: work (ci)\n' >> context/SESSION-HANDOFF.md
 has "$(bash "$kit/scaffold.sh" . Demo)" 'use the update-project skill'; [ ! -e .project-kit ] || fail 'half an update must not be stamped'
