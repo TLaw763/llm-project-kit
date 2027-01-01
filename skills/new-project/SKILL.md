@@ -53,6 +53,7 @@ Read `.claude/settings.json` and adjust the allow list to the project's stack (f
 - No git repo yet: `git init -b main`, then commit everything as `chore: add project kit`.
 - **Adopt** an existing repo with a remote: put the kit on a branch `docs/project-kit`, push it and open a PR. `AGENTS.md` and `.claude/settings.json` change how the assistant behaves, so the owner reviews them. Don't merge until they say so.
 - No GitHub repo: offer `gh repo create <name> --private --source . --push`. **Ask first**: it creates something outside this machine. Private unless the owner says public.
+- **Collaborators:** before asking, run `bash "<this skill's base directory>/collaborators.sh" list`. If it prints usernames, name them in that same question, so the owner can opt out for this project: "Create a private repo `<name>` and give `<usernames>` write access?" If it looks like client work or holds sensitive data, say so there. Once the repo exists, and unless the owner opted out, run `bash "<this skill's base directory>/collaborators.sh" invite <owner>/<name>` and report who was invited. On a repo that already had a remote, offer this instead of assuming it. An empty list: skip this step without mentioning it. Only the owner adds people to the list.
 
 ## 4. Register the project
 

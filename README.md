@@ -41,6 +41,12 @@ An optional loop that learns how you like to work, after the improver idea in Go
 
 `new-project` adds each project to `~/.claude/project-kit/projects.md`, one table row per project (name, folder, repo, one line). With your OK it adds `@~/.claude/project-kit/projects.md` to `~/.claude/CLAUDE.md`, so every Claude session, in any folder, knows which projects exist and where their state lives. The registry is per machine, since paths differ; register a project again after cloning it somewhere else.
 
+### Sharing new projects automatically
+
+If you build with someone, add their GitHub username once. From then on, `new-project` names them when it asks to create a repo and invites them with write access, unless you say no for that project. Ask the assistant to "add <username> to my project-kit collaborators", or run `bash skills/new-project/collaborators.sh add <username>`.
+
+For sharing in both directions, each of you installs the kit and adds the other. `collaborators.sh accept` accepts the pending invitations from people on your list and leaves all others alone. The list is `~/.claude/project-kit/collaborators`, on your machine only. Removing someone from it doesn't take away access they already have.
+
 ### Updating projects to a newer kit
 
 A project keeps its own copy of the kit's files, so updating the plugin doesn't change it. After a plugin update (`claude plugin marketplace update llm-project-kit`, then `claude plugin update project-kit@llm-project-kit`), open a session and say "update this project to the latest kit". It:
@@ -146,7 +152,7 @@ Copy `skills/new-project/template/` into your project (rename `gitignore` to `.g
 hooks/                     plugin hooks: offer new-project when planning starts; run the improver
 improver/                  the opt-in lessons improver (reflect worker, prompt, on/off script)
 dashboard/                 build.py + site/index.html: the read-only projects dashboard; dashboard.sh serves it
-skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/, history/ (released template files)
+skills/new-project/        SKILL.md, scaffold.sh, registry.sh, collaborators.sh, template/, history/ (released template files)
 skills/update-project/     SKILL.md, update.py: updates projects that are already on the kit
 skills/projects/           SKILL.md
 tests/smoke.sh             scaffolds a project and checks it (CI runs it)

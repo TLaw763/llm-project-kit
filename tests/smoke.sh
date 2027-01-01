@@ -35,6 +35,38 @@ bash "$kit/registry.sh" add p2 "$tmp/p" - "renamed" >/dev/null
 out="$(bash "$kit/registry.sh" status)"
 grep -q 'Bootstrap' <<<"$out"
 
+# Collaborators: the list, and invite/accept against a fake gh that logs its calls.
+export PROJECT_KIT_COLLABORATORS="$tmp/collab/list"
+co="$kit/collaborators.sh"
+[ -z "$(bash "$co" list)" ]
+bash "$co" invite me/demo | grep -q 'no collaborators'
+bash "$co" add friend-1 >/dev/null; bash "$co" add Friend-1 | grep -q 'already on the list'
+bash "$co" add member >/dev/null; bash "$co" add broken >/dev/null
+if bash "$co" add 'a/../b' 2>/dev/null; then echo "bad username should fail"; exit 1; fi
+mkdir "$tmp/ghbin"
+cat > "$tmp/ghbin/gh" <<'FAKE'
+#!/usr/bin/env bash
+echo "$*" >> "$GH_LOG"
+case "$*" in
+  *collaborators/friend-1*) echo '{"id":1}' ;;
+  *collaborators/member*) ;;
+  *collaborators/broken*) echo 'HTTP 404' >&2; exit 1 ;;
+  *--paginate*) printf '11 Friend-1 friend-1/app\n12 stranger stranger/app\n' ;;
+esac
+FAKE
+chmod +x "$tmp/ghbin/gh"; export GH_LOG="$tmp/gh.log"
+if out="$(PATH="$tmp/ghbin:$PATH" bash "$co" invite me/demo 2>&1)"; then echo "a failed invite should fail"; exit 1; fi
+grep -q 'invited: friend-1 to me/demo' <<<"$out"
+grep -q 'already has access: member' <<<"$out"
+grep -q 'FAILED: broken' <<<"$out"
+bash "$co" remove BROKEN >/dev/null
+[ "$(bash "$co" list | tr '\n' ' ')" = 'friend-1 member ' ]
+out="$(PATH="$tmp/ghbin:$PATH" bash "$co" accept)"
+grep -q 'accepted: friend-1/app' <<<"$out"
+grep -q 'left alone: stranger/app' <<<"$out"
+grep -q 'repository_invitations/11' "$GH_LOG"
+! grep -q 'repository_invitations/12' "$GH_LOG" || { echo "accepted a stranger's invitation"; exit 1; }
+
 # No stack-specific leftovers in the template.
 ! grep -rniE 'archicad|graphisoft' "$kit/template" || { echo "stack-specific text in template"; exit 1; }
 
