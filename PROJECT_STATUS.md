@@ -2,19 +2,19 @@
 
 > One screen. The assistant updates it whenever the state changes. Details live in the linked files.
 
-**Last updated:** 2026-12-28
+**Last updated:** 2027-01-01
 
 | | |
 |---|---|
 | **Project** | LLM project kit: a Claude Code plugin that gives long-running AI-assisted projects a memory in the repo (handoff, decisions, tracker, lessons) and a dashboard across them |
-| **Status** | 1.5.0 released 2026-12-28 (an agreed plan runs without per-PR approvals, D-014) |
+| **Status** | 1.6.0 released 2027-01-01 (orchestration policy and `orchestrate` skill, D-015) |
 | **Phase** | Rollout and dogfooding ([roadmap](docs/roadmap.md)) |
 | **Stack** | Bash, Python 3 (standard library only), one static HTML page; Claude Code plugin manifests |
 | **Runs on / hosting** | Users' machines through the plugin marketplace; nothing hosted |
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-Nothing. The owner's eight projects are on 1.4.0 since 2026-12-27 ([T-010](docs/archive/T-010.md)).
+Nothing. No project except this one is on 1.6.0 yet: the ones on the iMac server are on 1.5.0, those on other machines on 1.4.0.
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-006: reassess priorities (T-007, tasks across all projects on the dashboard, waits on it)
