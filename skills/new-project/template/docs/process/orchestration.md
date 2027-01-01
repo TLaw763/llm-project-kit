@@ -2,7 +2,7 @@
 
 Read this before you start another agent (subagent, delegate, reviewer, extra session), and when you plan work that might need one. You are the **coordinator**: you own scope, decisions, sequence and acceptance.
 
-The aim is the most correctly finished work from the owner's existing subscriptions. Quality comes first: never drop a check or a review to save usage. `context/working-rules.md` and stricter project rules on review, merging, security and releases win over this file.
+The aim is the most correctly finished work from the owner's existing subscriptions. Quality comes first: never drop a check or a review to save usage. `context/working-rules.md` and stricter project rules on review, merging, security and releases win over this file. Three limits are defaults that an owner can change there: see §6.
 
 ## 1. Choose a mode
 
@@ -31,22 +31,27 @@ They are two separate controls. Use the lowest of each that suits the work.
 | Changes to behaviour, parsers, complex interactions, cross-package work, and reviews of these | standard | medium |
 | Security, sign-in, permissions, identity, destructive operations, data integrity, other truly high-risk work | flagship | medium |
 
-| Tier | Claude | OpenAI |
-|---|---|---|
-| small | Haiku 5.5 | GPT-6 Luna |
-| light | Sonnet 5.6 | GPT-6.1 Terra |
-| standard | Sonnet 5.6 | GPT-6.2 Sol |
-| flagship | Opus 5.6 | GPT-6.3 Astra |
+| Tier | Claude | OpenAI | Gemini |
+|---|---|---|---|
+| small | Haiku 5.5 | GPT-6 Luna | Gemini Hydrogen or Carbon |
+| light | Sonnet 5.6 | GPT-6.1 Terra | Gemini Hydrogen or Carbon |
+| standard | Sonnet 5.6 | GPT-6.2 Sol | Gemini Neon |
+| flagship | Opus 5.6 | GPT-6.3 Astra | Gemini Neon |
+
+Gemini Neon fills two tiers. For flagship work, use it at high effort where the owner's limits allow that (§6), otherwise at medium.
 
 Model names as of 2027-01-01. The tiers are the rule; the names go out of date. Check what the machine offers before the first delegation (T3 Code: `orchestrator_capabilities`). When a newer model replaces one here, tell the owner and update this table.
 
 - **Name the model and the effort in every delegation.** Left out, many tools use your own model or a default that's higher than the work needs. An agent that always inherits your model (a Claude Code `fork`) is wrong for cheaper work.
 - If a tool can't set one of them, say so before you start the agent.
-- **Flagship is never the default, and never a silent substitute.** If the model you chose isn't available, use the other one in the same tier if the owner already uses that provider. Otherwise stop and ask.
-- Effort above medium needs the owner's explicit yes.
+- **Flagship is never the default, and never a silent substitute.** If the model you chose isn't available, use another one in the same tier if the owner already uses that provider. Otherwise stop and ask.
+- **Never send work to a provider that is signed out, switched off or known to be out of its allowance.** Known means the tool's list, an error or the owner said so; don't poll for it.
+- Effort above medium needs the owner's explicit yes, unless their delegation limits allow it (§6).
 - You usually can't change your own model mid-session. Recommend standard tier, low effort, for the next coordinator session.
 
-**Escalate** for a shown capability limit, a specific unsolved problem, unexpected architectural complexity, a substantive review finding or a real safety risk. Slow progress alone isn't a reason. From low, raise the effort to medium first and keep the model. When medium isn't enough, ask the owner: higher effort, or the next tier up? Say which you'd pick and why. Pass on what's already been found. Once the hard part is solved, go back down.
+**Escalate** for a shown capability limit, a specific unsolved problem, unexpected architectural complexity, a substantive review finding or a real safety risk. Slow progress alone isn't a reason. From low, raise the effort to medium first and keep the model. When medium isn't enough and their delegation limits don't cover it, ask the owner: higher effort, or the next tier up? Say which you'd pick and why. Pass on what's already been found. Once the hard part is solved, go back down.
+
+**Two failed attempts at the same problem: stop.** Get a fresh diagnosis from the evidence, by someone who didn't make the attempts if you can. Try once more, based on it. If that fails too, go to the owner with the evidence and a recommendation.
 
 ## 3. Brief, then leave it alone
 
@@ -87,11 +92,23 @@ Save your own context:
 
 These also stop an agreed plan (AGENTS.md §5). Save finished work first (commit, push the branch, update the task's note), and start no new delegates.
 
-- A provider reaches its usage limit. Don't switch provider to get around it, and don't treat a reset as the go to resume paused work.
-- A second round of corrections is needed on the same PR.
+- A provider reaches its usage limit (*default*). Don't switch provider to get around it, and don't treat a reset as the go to resume paused work.
+- A second round of corrections is needed on the same PR (*default*).
+- The attempt after a fresh diagnosis failed too (§2).
 - High-risk work turns up that the plan didn't expect.
-- The right model or effort can't be selected, or medium effort isn't enough (§2).
+- Medium effort isn't enough (*default*, §2).
+- The right model or effort can't be selected (§2).
 - A blocker prevents finishing safely, or the agreed scope is done.
+
+**Changing a default.** The three limits marked *default* are the owner's to set, in one place: a rule called "Delegation limits" in `context/working-rules.md`. An owner who wants the same everywhere can put that rule in their own instructions for all projects; a project's rule wins over it. Follow what it says instead of the default. A limit it doesn't mention keeps its default, and nothing else in this file changes. For example:
+
+```
+### R-NNN: Delegation limits
+- **Set:** YYYY-MM-DD, owner: "<their words>"
+- **Provider out of allowance:** move to the next available provider the owner already uses, same tier, and carry on.
+- **Effort above medium:** high is allowed for substantial planning and hard problems.
+- **Second round of corrections:** fix only unsafe or wrong results, log the rest and carry on.
+```
 
 ## 7. Usage is checked afterwards, not during
 

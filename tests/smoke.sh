@@ -48,6 +48,12 @@ grep -q 'docs/process/orchestration.md' "$tmp/p/AGENTS.md"
 [ -f "$root/skills/orchestrate/../new-project/template/docs/process/orchestration.md" ]
 grep -qF '../new-project/template/docs/process/orchestration.md' "$root/skills/orchestrate/SKILL.md"
 
+# The limits an owner can change: three defaults in the policy's stop points, and one rule that changes them.
+policy="$tmp/p/docs/process/orchestration.md"
+[ "$(sed -n '/^## 6/,/^## 7/p' "$policy" | grep -c '^- .*(\*default\*')" -eq 3 ]
+[ "$(sed -n '/^### R-NNN: Delegation limits/,/^```/p' "$policy" | grep -cE '(out of allowance|Effort above medium|round of corrections):\*\*')" -eq 3 ]
+grep -q 'Delegation limits' "$root/skills/orchestrate/SKILL.md"
+
 # Plugin hooks: valid JSON; outside a kit project the start hook offers new-project, inside it stays quiet.
 python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$root/hooks/hooks.json"
 export PROJECT_KIT_LESSONS_DIR="$tmp/lessons"

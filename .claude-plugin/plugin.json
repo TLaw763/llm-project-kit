@@ -1,6 +1,6 @@
 {
   "name": "project-kit",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "A project system for working with an AI assistant across many sessions and many projects: it offers itself when a new project starts, then keeps task notes, handoff, decision register, tracker with a ranked next task, handover docs, a cross-project registry, updates for projects already on the kit and an opt-in lessons improver. Any tech stack.",
   "author": {
     "name": "TLaw763",
