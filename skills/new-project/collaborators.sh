@@ -39,7 +39,7 @@ case "${1:-}" in
     name="${2:?username}"; check_name "$name"
     if ! names | grep -qixF -- "$name"; then echo "not on the list: $name"; exit 0; fi
     tmp="$(mktemp)"
-    grep -vixE -- "[[:space:]]*$name[[:space:]]*" "$file" > "$tmp"
+    grep -vixE -- "[[:space:]]*${name}[[:space:]]*" "$file" > "$tmp"
     cat "$tmp" > "$file"; rm -f "$tmp"
     echo "removed: $name (access to existing repos is unchanged)"
     ;;
