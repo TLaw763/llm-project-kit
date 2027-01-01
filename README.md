@@ -69,7 +69,23 @@ Everything happens in a separate worktree, on a branch made from `main`, so your
 
 ### Dashboard: every project on one page
 
-`bash dashboard/dashboard.sh serve` builds a static page from the registry and serves it on `http://127.0.0.1:8765`. Each project is a card with its phase, next step, open and done items and what's waiting on you. Opening a card shows that project's status, tracker, roadmap, decisions and Markdown docs. It's read-only: it never writes to a project. `dashboard.sh build` only rebuilds (into `~/.claude/project-kit/dashboard`); `build.py --registry FILE --out DIR` builds from any registry file, for example on a server that clones the repos.
+`bash dashboard/dashboard.sh serve` builds a static page from the registry and serves it on `http://127.0.0.1:8765`. It opens on a map of every task, with what needs you beside it:
+
+| View | Shows |
+|---|---|
+| **Constellation** | every task of every project as a dot, joined to what it waits for; a bigger dot holds up more work |
+| **Tracks** | a line for each area: finished left of today, open tasks after everything they need |
+| **Spine** | the Git history: `main` as a thick line, and the branches that left it and came back, or are still open |
+| **Ripple** | one task, what it waits for and everything that waits for it |
+
+Click a dot for the task, its branches, decisions and a prompt to copy. `Ctrl+K` searches, `1` to `4` switch views. The lines between tasks come from the tracker's **Needs** column.
+
+**Projects** has a card for each project with its phase, next step, open and done items and what's waiting on you. Opening a card shows that project's status, tracker, roadmap, decisions and Markdown docs.
+
+- **Branches:** a squashed branch is gone from Git, so the build asks GitHub where it started and what was on it, through `gh` and your own sign-in. Without `gh`, or with `PROJECT_KIT_DASHBOARD_GITHUB=no`, it uses Git alone: you still see where each squash landed.
+- **Your own colours and fonts:** put a CSS file at `~/.claude/project-kit/dashboard-theme.css` that sets the variables at the top of `dashboard/site/map.css`, with a `prefers-color-scheme: dark` block for dark mode.
+
+It's read-only: it never writes to a project. `dashboard.sh build` only rebuilds (into `~/.claude/project-kit/dashboard`); `build.py --registry FILE --out DIR` builds from any registry file, for example on a server that clones the repos.
 
 ## What a project gets
 
@@ -169,11 +185,11 @@ Copy `skills/new-project/template/` into your project (rename `gitignore` to `.g
 .claude-plugin/            plugin and marketplace manifests
 hooks/                     plugin hooks: offer new-project when planning starts; run the improver
 improver/                  the opt-in lessons improver (reflect worker, prompt, on/off script)
-dashboard/                 build.py + site/index.html: the read-only projects dashboard; dashboard.sh serves it
+dashboard/                 build.py + site/: the read-only project map and dashboard; dashboard.sh serves it
 skills/new-project/        SKILL.md, scaffold.sh, registry.sh, project-code.sh, template/, history/ (released template files)
 skills/update-project/     SKILL.md, update.py: updates projects that are already on the kit
 skills/projects/           SKILL.md
-tests/smoke.sh             scaffolds a project and checks it (CI runs it)
+tests/smoke.sh             scaffolds a project and checks it (CI runs it, with map.test.cjs for the map)
 media/                     README cover and the script that records it
 ```
 
