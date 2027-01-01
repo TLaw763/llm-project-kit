@@ -14,7 +14,7 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-The 1.9.0 rollout: the plugin is on both machines, and all 12 other projects have an open update PR (2027-01-02). None is merged yet. A trial of the new task IDs for `cards-core` is on a local, unpushed branch there (`test/project-kit-1.8.0`).
+Nothing. 1.9.0 is on both machines and in all 12 other projects (2027-01-02); their tasks keep `T-012` numbers until their ranking sessions (KIT-TSK-04). A trial of the new task IDs for `cards-core` is on a local, unpushed branch there (`test/project-kit-1.8.0`).
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-001: server-hosted hub
@@ -22,7 +22,6 @@ The 1.9.0 rollout: the plugin is on both machines, and all 12 other projects hav
 3. KIT-DSH-06: the map's Decisions and Axo views
 
 ## Waiting on the owner
-- Merging the 12 update PRs for 1.9.0.
 - The ranking sessions, one per project: a small one first, then this repo.
 
 ## Known risks
