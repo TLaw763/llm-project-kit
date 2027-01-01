@@ -16,7 +16,7 @@ Delegation is not the default. Look at scope, complexity, risk, the components t
 
 - If a command or an existing script answers it, run that. Don't start an agent for it.
 - Don't create a planner, researcher, builder, tester and reviewer for every task.
-- Work in sequence: one active delegate at a time. Run delegates in parallel only when the work is truly independent, there's a clear benefit and the owner agreed.
+- Work in sequence: one active delegate at a time. Run delegates in parallel only when the work is truly independent, there's a clear benefit and the owner agreed, for this work or with a standing yes (§6).
 - Some tools let you delegate only when the owner asks. Then ask once, naming the mode, the agents and their models. An agreed plan that names them is already the go.
 
 ## 2. Choose the model and the effort
@@ -45,7 +45,7 @@ Model names as of 2027-01-01. The tiers are the rule; the names go out of date. 
 - **Name the model and the effort in every delegation.** Left out, many tools use your own model or a default that's higher than the work needs. An agent that always inherits your model (a Claude Code `fork`) is wrong for cheaper work.
 - If a tool can't set one of them, say so before you start the agent.
 - **Flagship is never the default, and never a silent substitute.** If the model you chose isn't available, use another one in the same tier if the owner already uses that provider. Otherwise stop and ask.
-- **Never send work to a provider that is signed out, switched off or known to be out of its allowance.** Known means the tool's list, an error or the owner said so; don't poll for it.
+- **Never send work to a provider that is signed out, switched off or known to be out of its allowance.** Known means the tool's list, an error or the owner said so. One quick look before you delegate is fine; don't keep checking.
 - Effort above medium needs the owner's explicit yes, unless their delegation limits allow it (§6).
 - You usually can't change your own model mid-session. Recommend standard tier, low effort, for the next coordinator session.
 
@@ -100,19 +100,20 @@ These also stop an agreed plan (AGENTS.md §5). Save finished work first (commit
 - The right model or effort can't be selected (§2).
 - A blocker prevents finishing safely, or the agreed scope is done.
 
-**Changing a default.** The three limits marked *default* are the owner's to set, in one place: a rule called "Delegation limits" in `context/working-rules.md`. An owner who wants the same everywhere can put that rule in their own instructions for all projects; a project's rule wins over it. Follow what it says instead of the default. A limit it doesn't mention keeps its default, and nothing else in this file changes. For example:
+**Changing a default.** The three limits marked *default* are the owner's to set, in one place: a rule called "Delegation limits" in `context/working-rules.md`. An owner who wants the same everywhere can put that rule in their own instructions for all projects; a project's rule wins over it. Follow what it says instead of the default. It can also hold a standing yes to parallel delegates (§1). A limit it doesn't mention keeps its default, and nothing else in this file changes. Keep the rule to these named points: a general "my rules win" would also switch off later improvements to this file. For example:
 
 ```
 ### R-NNN: Delegation limits
 - **Set:** YYYY-MM-DD, owner: "<their words>"
 - **Provider out of allowance:** move to the next available provider the owner already uses, same tier, and carry on.
-- **Effort above medium:** high is allowed for substantial planning and hard problems.
+- **Effort above medium:** high effort, or the next tier up, is allowed for substantial planning and hard problems.
 - **Second round of corrections:** fix only unsafe or wrong results, log the rest and carry on.
+- **Parallel delegates:** yes, for independent parts, when it clearly saves time.
 ```
 
 ## 7. Usage is checked afterwards, not during
 
-No token counting, usage polling, ledgers, monitoring scripts or usage reports during the work. The owner reviews usage later from the records the tools already keep; leave those alone. Such a review looks at usage per accepted PR and the number of correction rounds, not at the coordinator's share of tokens: direct work raises that share and extra delegation lowers it. Count cached input separately, because it dominates raw totals. No usage figure outranks the engineering.
+No token counting, usage polling, ledgers, monitoring scripts or usage reports during the work, apart from the one look in §2. The owner reviews usage later from the records the tools already keep; leave those alone. Such a review looks at usage per accepted PR and the number of correction rounds, not at the coordinator's share of tokens: direct work raises that share and extra delegation lowers it. Count cached input separately, because it dominates raw totals. No usage figure outranks the engineering.
 
 A trial period may add temporary limits. Write them in `context/working-rules.md` with an end date, not here.
 

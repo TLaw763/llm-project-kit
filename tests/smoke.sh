@@ -52,6 +52,7 @@ grep -qF '../new-project/template/docs/process/orchestration.md' "$root/skills/o
 policy="$tmp/p/docs/process/orchestration.md"
 [ "$(sed -n '/^## 6/,/^## 7/p' "$policy" | grep -c '^- .*(\*default\*')" -eq 3 ]
 [ "$(sed -n '/^### R-NNN: Delegation limits/,/^```/p' "$policy" | grep -cE '(out of allowance|Effort above medium|round of corrections):\*\*')" -eq 3 ]
+grep -q '^- \*\*Parallel delegates:\*\*' "$policy"
 grep -q 'Delegation limits' "$root/skills/orchestrate/SKILL.md"
 
 # Plugin hooks: valid JSON; outside a kit project the start hook offers new-project, inside it stays quiet.
