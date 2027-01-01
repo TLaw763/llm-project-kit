@@ -19,7 +19,7 @@ The owner uses no macOS machine (2026-12-25: "I am not using macos on any of my 
 
 | Item | Value | Checked |
 |---|---|---|
-| Plugin | 1.3.0, user scope; updated by the owner | 2026-12-25 |
+| Plugin | 1.6.0, user scope, under the `dev` login; updated over SSH | 2027-01-01 |
 | Tests | `tests/smoke.sh` from the marketplace clone: `smoke: all good` (run by the owner) | 2026-12-25 |
 | Operating system | Linux (`uname -s`, run by the owner) | 2026-12-25 |
 
