@@ -5,6 +5,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 kit="$root/skills/new-project"
 
+export PROJECT_KIT_REGISTRY="$tmp/reg.md"   # never this machine's own
 bash "$kit/scaffold.sh" "$tmp/p" "Smoke & Test" >/dev/null
 cd "$tmp/p"
 git init -qb main && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm init
@@ -28,12 +29,28 @@ grep -q 'skipped' <<<"$out"
 [ "$(cat "$tmp/a/README.md")" = keep ]
 
 # Registry: add, update in place, status.
-export PROJECT_KIT_REGISTRY="$tmp/reg.md"
 bash "$kit/registry.sh" add p "$tmp/p" - "one | two" >/dev/null
 bash "$kit/registry.sh" add p2 "$tmp/p" - "renamed" >/dev/null
 [ "$(bash "$kit/registry.sh" list | wc -l)" -eq 1 ]
 out="$(bash "$kit/registry.sh" status)"
 grep -q 'Bootstrap' <<<"$out"
+
+# Project codes: made from the name, different across the registry, and the project's own doesn't count.
+code() { bash "$kit/project-code.sh" suggest "$@"; }
+grep -q '^\*\*Project code:\*\* ST$' "$tmp/p/docs/tracker.md"
+[ "$(code 'Smoke & Test' "$tmp/p")" = ST ] && [ "$(code 'Smoke & Test')" = SMO ] && [ "$(code Demo)" = DEM ] && [ "$(code a)" = AX ]
+if out="$(bash "$kit/scaffold.sh" "$tmp/taken" Other ST 2>&1)"; then echo "a code in use should fail"; exit 1; fi
+grep -q 'ST is already used by' <<<"$out"; [ ! -e "$tmp/taken/AGENTS.md" ]
+if bash "$kit/scaffold.sh" "$tmp/taken" Other ab >/dev/null 2>&1; then echo "a code in small letters should fail"; exit 1; fi
+bash "$kit/scaffold.sh" "$tmp/chosen" Other OTH >/dev/null; grep -q '^| OTH-FND-01 | Bootstrap' "$tmp/chosen/docs/tracker.md"
+# Scaffolding again keeps the project's own code.
+rm "$tmp/chosen/PROJECT_STATUS.md"; bash "$kit/scaffold.sh" "$tmp/chosen" Other >/dev/null; grep -q 'OTH-FND-01' "$tmp/chosen/PROJECT_STATUS.md"
+if bash "$kit/scaffold.sh" "$tmp/chosen" Other NEW >/dev/null 2>&1; then echo "a second code should fail"; exit 1; fi
+
+# The grill is required in the places that start a project or a large plan.
+grep -q 'grill the owner before writing the plan' "$tmp/p/AGENTS.md"
+grep -q "isn't optional" "$kit/SKILL.md"; grep -q 'grill.md' "$tmp/p/docs/process/bootstrap.md"
+[ -f "$tmp/p/.claude/commands/grill.md" ] && [ -f "$tmp/p/docs/process/naming.md" ]
 
 # No stack-specific leftovers in the template.
 ! grep -rniE 'archicad|graphisoft' "$kit/template" || { echo "stack-specific text in template"; exit 1; }
@@ -113,7 +130,7 @@ import json, sys
 d = json.load(open(sys.argv[1]))
 demo, gone = d["projects"]
 assert demo["kit"] and demo["exists"], demo
-assert any(r.get("ID") == "T-001" for r in demo["tracker"]["active"]), demo["tracker"]
+assert any(r.get("ID") == "ST-FND-01" for r in demo["tracker"]["active"]), demo["tracker"]
 assert "PROJECT_STATUS.md" in demo["docs"] and "Project" in demo["facts"], demo
 assert gone["exists"] is False
 assert demo["links"][0]["href"] == "sites/demo/"
@@ -122,7 +139,7 @@ PY
 
 # The registry status names each project's next task, using the kit's ranking.
 out="$(bash "$kit/registry.sh" status)"
-grep -q 'Next: T-001 Bootstrap session' <<<"$out"
+grep -q 'Next: ST-FND-01 Bootstrap session' <<<"$out"
 
 # Ranking, archiving, tracker checks and task hooks; and updating projects from older releases.
 # They share nothing, so they run at the same time.

@@ -9,7 +9,8 @@ You are installing a project system whose goal is that every future session can 
 
 This skill's base directory holds:
 - `template/`: the files copied into the project (`AGENTS.md` is the operating manual; read it after scaffolding, because the project will run on it from now on).
-- `scaffold.sh <dir> <name>`: copies the template, never overwrites, lists what it skipped.
+- `scaffold.sh <dir> <name> [code]`: copies the template, never overwrites, lists what it skipped.
+- `project-code.sh suggest <name> [dir]`: suggests a project code no other registered project uses.
 - `registry.sh`: the cross-project registry (`add`, `list`, `status`, `path`).
 
 Keep the owner informed with one-line progress notes. Commit after each step so an interrupted session can resume from git.
@@ -47,8 +48,10 @@ If the folder already has `AGENTS.md` **and** `context/SESSION-HANDOFF.md`, it's
 ## 2. Scaffold
 
 ```bash
-bash "<this skill's base directory>/scaffold.sh" "<project folder>" "<project name>"
+bash "<this skill's base directory>/scaffold.sh" "<project folder>" "<project name>" "<project code>"
 ```
+
+The project code starts every task ID (`APP` in `APP-PAY-05`). Get a suggestion from `project-code.sh`, or make a clearer one, and tell the owner; they confirm it in the bootstrap. Left out, the script picks one. If the script says it's taken, choose another.
 
 Then handle what it skipped:
 - **CLAUDE.md existed:** add `@AGENTS.md` as its first line (tell the owner; their existing content stays below it).
@@ -80,9 +83,11 @@ The registry is per machine (paths differ). On another machine, register the pro
 
 ## 5. Bootstrap session
 
-Ask whether to run it now (about an hour; it can stop and resume from git) or later. If later, T-001 in the tracker is the bootstrap, so a later "pick up where we left off" starts there.
+Ask whether to run it now (about an hour; it can stop and resume from git) or later. If later, the first task in the tracker (`<code>-FND-01`) is the bootstrap, so a later "pick up where we left off" starts there.
 
 Run it by following the project's own `docs/process/bootstrap.md` (scaffolded in step 2), so the project doesn't depend on this plugin. For **adopt**, its "existing codebase" note applies at every step: read the code, docs, history and backlog first, draft from them, and ask only to confirm or correct.
+
+**The grill is part of it and isn't optional** (`docs/process/grill.md`): the interview, and then the owner's yes on areas, priorities and order. The bootstrap isn't finished while the tracker says **Ranking agreed:** _not yet_.
 
 ## 6. Lessons improver (optional, once per machine)
 

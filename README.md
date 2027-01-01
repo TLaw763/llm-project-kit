@@ -62,6 +62,7 @@ A project keeps its own copy of the kit's files, so updating the plugin doesn't 
 - compares each kit file with every released version. Files you never edited are replaced; edited ones get the kit's changes merged in, and your edits stay. If both changed the same lines, the assistant resolves it and lists it in the PR;
 - adds the tracker's newer columns, keeps every row, and asks you about statuses the kit doesn't know;
 - archives the old handoff word for word and writes the short summary that replaced it;
+- holds a short ranking session with you and gives the tasks their new IDs, if the project still uses `T-012`;
 - records the version in `.project-kit`.
 
 Everything happens in a separate worktree, on a branch made from `main`, so your folder and unfinished work aren't touched. You review and merge the PR. A project on GitHub is updated once; other machines pull it. To only look: `python3 skills/update-project/update.py plan --all` writes nothing.
@@ -85,14 +86,14 @@ context/
   lessons.md               how to work on this project, learned with evidence (improver or wrap-up)
 docs/
   decision-register.md     D-001… every decision: options, choice, your words, consequences
-  tracker.md               T-001… every work item, with priority, urgency and what it needs
+  tracker.md               APP-PAY-05… every work item, in the order you agreed, with priority, urgency and what it needs
   tasks/                   one note per open task: where it stands, next step
   archive/                 finished tasks' notes and plans, old handoffs
   product-scope.md         what it is, and what it is not
   architecture.md · roadmap.md · phases/ · adrs/
   handover/                docs for whoever takes it over, plus the clean-room check
   session-notes/           incident notes and investigations
-  process/                 bootstrap, decisions, git workflow, testing, orchestration, communication style
+  process/                 bootstrap, grill, naming, decisions, git workflow, testing, orchestration, communication style
   templates/               task note, slice plan, manual check, phase gate, session note, handover check
 inbox/                     dump scattered notes here for the bootstrap session to sort
 scripts/
@@ -109,8 +110,9 @@ Each project is self-contained: the slash commands and the session-start hook li
 
 | You say | The assistant does |
 |---|---|
-| "Pick up where we left off" / `/pickup` | Checks git and PRs, takes the one task that ranks first, reads its note and tells you where it stands and why it won, in about 10 lines. `/pickup T-012` takes that task instead |
-| "What's next?" / `/whats-next` | The top 3 tracker items that can start now, why, and what's blocked. "Do T-012 next" pins a task to the top |
+| "Pick up where we left off" / `/pickup` | Checks git and PRs, takes the one task that ranks first, reads its note and tells you where it stands and why it won, in about 10 lines. `/pickup APP-PAY-05` takes that task instead |
+| "What's next?" / `/whats-next` | The top 3 tracker items that can start now, why, and what's blocked. "Do APP-PAY-05 next" pins a task to the top |
+| "Grill me on this" / `/grill` | Questions you before a new project or a large plan (required for both), a few at a time and each with a recommendation, then agrees what comes first. `/grill ranking` only reviews the order |
 | "What needs my attention?" / `/attention` | Only what's waiting on you: decisions, reviews, manual checks, merges, deadlines |
 | "Let's decide X" / `/decide` | Options with what each results in and its cost to reverse, a recommendation, then records your choice in your words |
 | "Get it ready" / `/ready` | Branch, build, test, self-review and a PR with evidence. Inside a plan you agreed, it also merges and goes on; otherwise it waits for your "merge" |
@@ -118,9 +120,17 @@ Each project is self-contained: the slash commands and the session-start hook li
 
 ### One outcome per session
 
-Each session works on one task until it's done, including tests, fixes, review and merge. When something else comes up, the assistant logs it in the tracker and asks whether to open a new session for it. "Stay here" overrides that. In Claude Code, a small hook repeats the current task with each prompt, taken from the branch name (`feat/T-012-csv-import`).
+Each session works on one task until it's done, including tests, fixes, review and merge. When something else comes up, the assistant logs it in the tracker and asks whether to open a new session for it. "Stay here" overrides that. In Claude Code, a small hook repeats the current task with each prompt, taken from the branch name (`feat/APP-IMP-02-csv-import`).
 
 `bash scripts/next-task.sh` picks the next task. It drops everything that can't start (blocked, claimed by another branch, waiting on you, not due to start, on another machine) and scores the rest by priority, urgency, due date and how much each one unblocks. The same tracker always gives the same single answer, and it says why.
+
+### Task IDs say where, the ranking says when
+
+`APP-PAY-05` is task 5 in the payments area of the project `APP`, and `APP-PAY-05.3` is a step of it. You can read it out of context, for example in a branch name or on the dashboard. An ID never changes, so it says nothing about the order.
+
+You agree the order in a grill session: the areas, the priorities, what each task needs, and which comes first within a priority. The assistant suggests changes later; only you make them, by priority, deadline, dependency, place in the list or a pin. An urgent task can jump the agreed order, and the briefing then says so and why.
+
+Projects that still use `T-012` keep working. Updating one includes a short ranking session in which its tasks get their new IDs; the old number stays in the tracker, so old branches and PRs still lead to the task.
 
 ## What the assistant will and won't do on its own
 
@@ -151,7 +161,7 @@ These come from running a multi-repo project this way for months:
 
 ## Without Claude Code
 
-Copy `skills/new-project/template/` into your project (rename `gitignore` to `.gitignore`, and replace `{{PROJECT_NAME}}` and `{{DATE}}`), or run `bash skills/new-project/scaffold.sh <folder> <name>`. Then tell your assistant: "Read AGENTS.md and docs/process/bootstrap.md, then run the bootstrap session with me."
+Copy `skills/new-project/template/` into your project (rename `gitignore` to `.gitignore`, and replace `{{PROJECT_NAME}}`, `{{PROJECT_CODE}}` and `{{DATE}}`), or run `bash skills/new-project/scaffold.sh <folder> <name> <code>`. Then tell your assistant: "Read AGENTS.md and docs/process/bootstrap.md, then run the bootstrap session with me."
 
 ## Repo layout
 
@@ -160,7 +170,7 @@ Copy `skills/new-project/template/` into your project (rename `gitignore` to `.g
 hooks/                     plugin hooks: offer new-project when planning starts; run the improver
 improver/                  the opt-in lessons improver (reflect worker, prompt, on/off script)
 dashboard/                 build.py + site/index.html: the read-only projects dashboard; dashboard.sh serves it
-skills/new-project/        SKILL.md, scaffold.sh, registry.sh, template/, history/ (released template files)
+skills/new-project/        SKILL.md, scaffold.sh, registry.sh, project-code.sh, template/, history/ (released template files)
 skills/update-project/     SKILL.md, update.py: updates projects that are already on the kit
 skills/projects/           SKILL.md
 tests/smoke.sh             scaffolds a project and checks it (CI runs it)

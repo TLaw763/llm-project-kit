@@ -7,6 +7,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 if [ -n "${TEST_AWK:-}" ]; then
   mkdir "$tmp/awk"; ln -s "$TEST_AWK" "$tmp/awk/awk"; export PATH="$tmp/awk:$PATH"
 fi
+export PROJECT_KIT_REGISTRY="$tmp/reg.md"   # never this machine's own
 bash "$root/skills/new-project/scaffold.sh" "$tmp/p" Demo >/dev/null
 cd "$tmp/p"
 export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.com GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.com
@@ -27,7 +28,7 @@ tracker() {
 }
 
 # A new project starts with the bootstrap.
-has "$(next --brief)" 'Next: T-001 Bootstrap session'
+has "$(next --brief)" 'Next: DEM-FND-01 Bootstrap session'
 
 # Score order: P1 now 45 > P0 40 > P1 soon 35 > P1 30 > P2 20 > P3 10.
 tracker _none_ '| T-001 | a | feat | P3 | | | todo | AI | | | | |
@@ -50,9 +51,9 @@ tracker _none_ '| T-001 | past | feat | P2 | | 2026-06-01 | todo | AI | | | | |
 | T-006 | far, but now | feat | P2 | now | 2027-06-25 | todo | AI | | | | |'
 is "$(next --tsv | cut -f2,4,6 | tail -n +2 | tr '\t\n' ': ')" 'T-001:35:now T-002:35:now T-006:35:now T-003:25:soon T-004:25:soon T-005:20:whenever ' 'due dates'
 
-# Unblocking: +2 per open task, at most 6. Ties: unblocks most, earliest due, lowest number.
+# Unblocking: +2 per open task, at most 6. Ties: unblocks most, earliest due, listed first.
 tracker _none_ '| T-010 | plain | feat | P1 | | | todo | AI | | | | |
-| T-009 | plain, lower number | feat | P1 | | | todo | AI | | | | |
+| T-009 | plain, listed later | feat | P1 | | | todo | AI | | | | |
 | T-011 | due | feat | P1 | | 2026-12-01 | todo | AI | | | | |
 | T-012 | due earlier | feat | P1 | | 2026-11-01 | todo | AI | | | | |
 | T-020 | frees 4 | feat | P2 | | | todo | AI | | | | |
@@ -64,7 +65,7 @@ tracker _none_ '| T-010 | plain | feat | P1 | | | todo | AI | | | | |
 | T-031 | w | feat | P3 | | | todo | AI | T-030 | | | |
 | T-032 | w | feat | P3 | | | todo | AI | T-030 | | | |
 | T-033 | w | feat | P3 | | | todo | AI | T-030 | | | |'
-is "$(order)" 'T-012 T-011 T-009 T-010 T-020 T-030' 'tie-breaks'
+is "$(order)" 'T-012 T-011 T-010 T-009 T-020 T-030' 'tie-breaks'
 is "$(next --tsv | awk -F'\t' '$2 == "T-020" || $2 == "T-030" { printf "%s/%s ", $4, $8 }')" '26/4 26/3 ' 'unblock points stop at 6'
 has "$(next)" 'ahead of T-011 because: same score, but it is due first (2026-11-01)'
 
@@ -102,7 +103,7 @@ has "$out" 'in review'; has "$out" 'waiting for the owner to test it'; has "$out
 has "$out" 'starts from 2026-06-11'; has "$out" 'needs machine macos'; has "$out" 'needs an API key'
 has "$out" 'unknown status: paused'; has "$out" 'T-015 pipe | in a link:'; hasnt "$out" 'T-095'
 is "$(state T-006) $(state T-008) $(state T-011) $(state T-012) $(state T-014)" 'claimed waiting-owner not-yet other-machine unknown-status' 'states'
-next --tsv | awk -F'\t' 'NF != 15 { exit 1 }' || fail 'every TSV line has 15 fields'
+next --tsv | awk -F'\t' 'NF != 16 { exit 1 }' || fail 'every TSV line has 16 fields'
 
 # Asking for one task: 0 can start, 3 can't, 1 no such task.
 next T-001 >/dev/null
@@ -152,6 +153,76 @@ cat > docs/tracker.md <<'MD'
 MD
 is "$(order)" 'T-002 T-001 T-004' 'old tracker'
 has "$(next)" 'T-004 has no priority; counted as P3'
+
+# IDs by area: steps, old numbers, branches, and the order the owner agreed.
+areas() {
+  tracker "$1" "$2"
+  { printf '**Project code:** APP\n\n**Ranking agreed:** %s\n\n| Code | Area |\n|---|---|\n| PAY | Payments |\n| UI | Interface |\n\n' "${3:-2026-06-01}"; cat docs/tracker.md; } > "$tmp/t"; cp "$tmp/t" docs/tracker.md
+}
+areas _none_ '| APP-UI-09 | listed first | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-02 (was T-012) | listed second | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-01 | milestone | feat | P0 | | | todo | AI | | | | |
+| APP-PAY-01.1 | step one | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-01.2b | step two | feat | P1 | | | todo | AI | APP-PAY-01.1 | | | |
+| APP-UI-10 | needs the old number | feat | P2 | | | todo | AI | T-012 | | | |'
+# The step frees the next step and its milestone, so it scores 34 against 32.
+is "$(order)" 'APP-PAY-01.1 APP-PAY-02 APP-UI-09' 'IDs by area'
+out="$(next)"; has "$out" 'APP-PAY-01 milestone: has open steps: APP-PAY-01.1, APP-PAY-01.2b'; has "$out" 'needs APP-PAY-02'
+has "$out" 'frees 1 right away'
+is "$(next --check)" '' 'nothing to report about good IDs'
+has "$(next T-012)" 'APP-PAY-02 listed second'; has "$(next app-pay-02)" 'APP-PAY-02 listed second'
+# Old and new branch names both claim the task.
+for b in feat/T-012-old-name T-012/first-part feat/t-012-small feat/app-pay-02-small feat/APP-PAY-02/api; do
+  git branch "$b"; has "$(next APP-PAY-02 || true)" "$b"; git branch -qD "$b"
+done
+git switch -qc feat/APP-PAY-01.1-first-step; has "$(next)" 'Next: APP-PAY-01.1 step one'
+has "$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/task-reminder.sh)" 'Current task: APP-PAY-01.1 (branch feat/APP-PAY-01.1-first-step)'
+git switch -q main; git branch -qD feat/APP-PAY-01.1-first-step
+for b in feat/app-ui-09-small feat/APP-UI-09/api; do
+  git switch -qc "$b"; has "$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/task-reminder.sh)" 'Current task: APP-UI-09'; git switch -q main; git branch -qD "$b"
+done
+git switch -qc chore/bump-node-22; is "$(CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/task-reminder.sh)" '' 'a branch that only looks like an ID'; git switch -q main; git branch -qD chore/bump-node-22
+echo '# x' > docs/tasks/T-012.md; has "$(next APP-PAY-02)" 'docs/tasks/T-012.md'; rm docs/tasks/T-012.md   # its note still has the old number
+# A mistyped ID is reported; a pin copied from the ID column is one pin.
+areas 'APP-PAY-02 (was T-012), see D-007' '| APP-UI-9 | typo | feat | P0 | | | todo | AI | | | | |
+| APP-UI-10 | a | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-02 (was T-012) | b | feat | P1 | | | todo | AI | | | | |'
+out="$(next)"; has "$out" 'a row is skipped, because its ID is not one like APP-PAY-05 or T-012: APP-UI-9'; has "$out" 'because: it is pinned'; hasnt "$out" 'more than one task'
+# With equal scores the order of the rows decides, also after the owner swaps them.
+areas _none_ '| APP-UI-09 | a | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-02 | b | feat | P1 | | | todo | AI | | | | |'
+is "$(order)" 'APP-UI-09 APP-PAY-02' 'row order'; has "$(next)" 'same score, so the one listed first'
+areas _none_ '| APP-PAY-02 | b | feat | P1 | | | todo | AI | | | | |
+| APP-UI-09 | a | feat | P1 | | | todo | AI | | | | |'
+is "$(order)" 'APP-PAY-02 APP-UI-09' 'swapped rows'; hasnt "$(next)" 'jumps the agreed order'
+# An urgent task may go ahead of a higher priority, and says so.
+areas _none_ '| APP-UI-09 | a | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-02 | b | feat | P2 | now | | todo | AI | | | | |'
+has "$(next)" 'jumps the agreed order: it is P2, and APP-UI-09 is P1'
+# What it reports: another project's code, an unknown area, a ranking nobody agreed.
+areas _none_ '| ZED-PAY-01 | a | feat | P1 | | | todo | AI | | | | |
+| APP-XX-02 | b | feat | P1 | | | todo | AI | | | | |' _not yet_
+out="$(next --check || true)"; has "$out" 'ZED-PAY-01'; has "$out" 'APP-XX-02'; has "$out" 'not agreed the ranking'
+git checkout -q -- docs
+
+# Archiving by area: a milestone waits for its steps, and the old number still works.
+areas T-012 '| APP-PAY-01 | milestone | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-01.1 | step | feat | P1 | | | todo | AI | | | | |
+| APP-PAY-02 (was T-012) | b | feat | P1 | | | todo | AI | | | | |'
+echo '# note' > docs/tasks/APP-PAY-02.md; echo '- **Proof needed:** tested' > docs/tasks/T-012.md; echo '# step' > docs/tasks/APP-PAY-01.1.md; git add -A; git commit -qm areas
+if out="$(bash scripts/archive.sh APP-PAY-01 '#1' 2>&1)"; then fail 'a milestone with an open step was archived'; fi
+has "$out" 'APP-PAY-01.1'; is "$(git status --porcelain)" '' 'a refused milestone changes nothing'
+# A note an old branch brought in under the old number counts too, its proof included.
+if out="$(bash scripts/archive.sh APP-PAY-02 '#2' 2>&1)"; then fail 'the note with the old number was missed'; fi; has "$out" 'docs/tasks/T-012.md'
+echo '# old note' > docs/tasks/T-012.md; git add -A; git commit -q --amend --no-edit
+bash scripts/archive.sh T-012 '#2' --date 2026-06-10 >/dev/null; [ -f docs/archive/APP-PAY-02.md ] && [ -f docs/archive/T-012.md ] && [ ! -e docs/tasks/T-012.md ] || fail 'archiving by the old number'
+has "$(tail -n 1 docs/tracker.md)" '| APP-PAY-02 (was T-012) | b | 2026-06-10 |'; has "$(cat docs/tracker.md)" '**Pin:** _none_'
+bash scripts/archive.sh APP-PAY-01.1 '#3' >/dev/null; bash scripts/archive.sh APP-PAY-01 '#4' >/dev/null
+[ -f docs/archive/APP-PAY-01.1.md ] || fail 'the note of a step'; has "$(next)" 'No open tasks'
+bash scripts/check-context.sh >/dev/null || fail 'check-context with IDs by area'
+sed 's/^| APP-PAY-01 |.*/&\n&/' docs/tracker.md | awk '{ gsub(/\\n/, "\n"); print }' > "$tmp/t"; cp "$tmp/t" docs/tracker.md
+if out="$(bash scripts/check-context.sh)"; then fail 'an ID used twice should fail'; fi; has "$out" 'APP-PAY-01'
+git reset -q --hard HEAD~1; git clean -qfd docs
 
 # Archiving: the files move, links to and from them are fixed, the row goes to Done.
 git checkout -q -- docs
@@ -270,6 +341,15 @@ echo x >> docs/tasks/T-006.md; check_fails 'docs/tasks/T-006.md is 8194 bytes'
 git checkout -q -- docs
 head -c 8192 /dev/zero | tr '\0' x >> context/SESSION-HANDOFF.md; check_fails 'context/SESSION-HANDOFF.md is'
 git checkout -q -- context
+
+# A plan says when the grill was, or why it isn't needed. Plans from before that line pass.
+echo '- **Status:** x' > docs/phases/APP-UI-01-plan.md; bash scripts/check-context.sh >/dev/null || fail 'an older plan should pass'
+cp docs/templates/slice-plan.md docs/phases/APP-UI-01-plan.md; check_fails "docs/phases/APP-UI-01-plan.md: its Grill line isn't filled in"
+echo '- **Grill:**' > docs/phases/APP-UI-01-plan.md; check_fails "its Grill line isn't filled in"
+for text in '2026-06-09: cards first' '`not needed`, one task'; do
+  echo "- **Grill:** $text" > docs/phases/APP-UI-01-plan.md; bash scripts/check-context.sh >/dev/null || fail "grill: $text"
+done
+rm docs/phases/APP-UI-01-plan.md
 
 # This repo runs on its own kit: shared files at the root match the template.
 for d in scripts .claude/commands .claude/hooks docs/process docs/templates docs/tasks/README.md docs/archive/README.md docs/session-notes/README.md docs/phases/README.md; do

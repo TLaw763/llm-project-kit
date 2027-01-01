@@ -37,6 +37,10 @@ ROOT_DOCS = ("README.md", "PROJECT_STATUS.md", "AGENTS.md", "CHANGELOG.md")
 SKIP_PARTS = {"node_modules", ".git", "vendor", ".next", "dist", "build", ".venv"}
 
 
+# APP-PAY-05, APP-PAY-05.3, APP-PAY-05.3d, or the older T-012 (docs/process/naming.md in a project).
+TASK_ID = re.compile(r"(?:[A-Z][A-Z0-9]+-[A-Z]+-\d{2,}[a-z]?(?:\.\d+[a-z]?)?|T-\d+)(?![A-Za-z0-9])")
+
+
 def slug(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     return s or "project"
@@ -184,7 +188,7 @@ def parse_project(name: str, path: Path, repo: str, what: str) -> dict:
         active, done, ideas = [], [], []
         for t in tables(tracker_md):
             h = t["heading"].lower()
-            rows = [r for r in t["rows"] if re.match(r"T-\d+", strip_md(next(iter(r.values()), "")))]
+            rows = [r for r in t["rows"] if TASK_ID.match(strip_md(next(iter(r.values()), "")))]
             if h.startswith("done"):
                 done += rows
             elif h.startswith("inbox") or h.startswith("ideas"):
