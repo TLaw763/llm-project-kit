@@ -12,14 +12,16 @@ The owner uses no macOS machine (2026-12-25: "I am not using macos on any of my 
 
 | Item | Value | Checked |
 |---|---|---|
-| Shell tools | bash, git, gh, python3, node (for the media script only) | 2026-12-13 |
+| Shell tools | bash, git, gh, python3 | 2026-12-13 |
+| Dashboard theme | the Enigmic colours, in `~/.claude/project-kit/dashboard-theme.css` | 2027-01-02 |
+| node | not installed: CI runs `tests/map.test.cjs` | 2027-01-02 |
 | shellcheck | not installed locally; CI runs it | 2026-12-13 |
 
 ## Machine: iMac server
 
 | Item | Value | Checked |
 |---|---|---|
-| Plugin | 1.7.0, user scope, under the `dev` login; updated over SSH | 2027-01-01 |
+| Plugin | 1.9.0, user scope, under the `dev` login; updated over SSH (host alias `imac-dev`) | 2027-01-02 |
 | Tests | `tests/smoke.sh` from the marketplace clone: `smoke: all good` (run by the owner) | 2026-12-25 |
 | Operating system | Linux (`uname -s`, run by the owner) | 2026-12-25 |
 
