@@ -4,18 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects</title>
+<link rel="stylesheet" href="map.css">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b1f24;--muted:#5d6670;--line:#e2e5ea;--accent:#2457c5;--ok:#1d7a46;--warn:#a35a00;--bad:#b3261e;--chip:#eef1f5;--radius:12px}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--panel:#191d22;--ink:#e7eaee;--muted:#9aa3ad;--line:#2a3038;--accent:#7aa2ff;--ok:#5fcf8f;--warn:#f0b35a;--bad:#ff8a80;--chip:#232931}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font:15px/1.5 var(--font);background:var(--bg);color:var(--ink)}
 a{color:var(--accent)}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
-header h1{margin:0;font-size:20px}
+header h1{margin:0;font:600 20px/1.3 var(--display)}
 header .meta{color:var(--muted);font-size:13px}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
-input,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+input,select,#search{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:inherit;text-decoration:none;min-height:190px}
@@ -52,10 +51,16 @@ th{color:var(--muted);font-weight:600}
 .links a{text-decoration:none;color:var(--accent)}
 @media (max-width:760px){.docs{grid-template-columns:1fr}.docs nav{max-height:none}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header>
   <div><h1 id="title">Projects</h1><div class="meta" id="built"></div></div>
+  <nav class="topnav" aria-label="Pages"><a href="#/map">Map</a><a href="#/projects">Projects</a></nav>
+  <div class="controls" id="mapcontrols" hidden>
+    <select id="scope" aria-label="Project"></select>
+    <button id="search" type="button">Search <span class="meta">Ctrl K</span></button>
+  </div>
   <div class="controls" id="controls">
     <input id="q" type="search" placeholder="Filter projects" aria-label="Filter projects">
     <select id="show" aria-label="Show">
@@ -65,7 +70,10 @@ th{color:var(--muted);font-weight:600}
     </select>
   </div>
 </header>
+<div id="map" hidden></div>
 <main id="app"><p class="empty">Loading…</p></main>
+<script src="graph.js"></script>
+<script src="map.js"></script>
 <script>
 "use strict";
 let DATA = null;
@@ -189,7 +197,7 @@ async function fetchDoc(p, rel) {
 
 async function project(id, tab, docPath) {
   const p = DATA.projects.find(x => x.id === id);
-  if (!p) { app.innerHTML = `<p class="empty">Unknown project. <a href="#/">Back</a></p>`; return; }
+  if (!p) { app.innerHTML = `<p class="empty">Unknown project. <a href="#/projects">Back</a></p>`; return; }
   const ctx = {id: p.id, docs: p.docs || [], repo: p.repo, dir: ""};
   const tabs = [["overview", "Overview"], ["tracker", "Tracker"], ["roadmap", "Roadmap"], ["decisions", "Decisions"], ["docs", "Docs"]];
   const g = p.git || {};
@@ -224,8 +232,8 @@ async function project(id, tab, docPath) {
     const content = cur ? md(await fetchDoc(p, cur), {...ctx, dir: cur.split("/").slice(0, -1).join("/")}) : `<p class="empty">No Markdown docs.</p>`;
     body = `<div class="docs"><nav class="panel" aria-label="Documents">${docs.map(d => `<a href="#/p/${encodeURIComponent(p.id)}/docs/${encodeURIComponent(d)}" ${d === cur ? 'aria-current="page"' : ""}>${esc(d)}</a>`).join("")}</nav><article class="panel md">${content}</article></div>`;
   }
-  app.innerHTML = `<a class="back" href="#/">← All projects</a>
-    <div class="ptitle"><h2>${esc(p.name)}</h2>${p.kit ? "" : `<span class="chip dim">not on the kit</span>`}</div>
+  app.innerHTML = `<a class="back" href="#/projects">← All projects</a>
+    <div class="ptitle"><h2>${esc(p.name)}</h2>${p.kit ? "" : `<span class="chip dim">not on the kit</span>`}${(p.tasks || []).length ? `<a class="chip" href="#/map/tracks/${encodeURIComponent(p.id)}">Show on the map</a>` : ""}</div>
     <p class="empty">${esc(plain(p.facts?.Project || p.what))}</p>
     ${(p.links || []).length ? `<p class="links">${p.links.map(l => `<a class="chip" href="${esc(safeUrl(String(l.href || "")))}">${esc(l.label)}</a>`).join(" ")}</p>` : ""}
     <nav class="tabs">${tabs.map(([k, n]) => `<a href="#/p/${encodeURIComponent(p.id)}/${k}" ${k === tab ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>${body}`;
@@ -233,10 +241,17 @@ async function project(id, tab, docPath) {
 }
 
 function route() {
-  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  const m = h.match(/^p\/([^/]+)(?:\/([a-z]+)(?:\/(.+))?)?/);
-  document.getElementById("controls").hidden = !!m;
-  if (m) project(m[1], m[2] || "overview", m[3]); else overview();
+  // Split first: a part may hold an encoded slash.
+  const [page, ...rest] = location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
+  const onMap = (page === "" || page === "map") && DATA.projects.some(p => (p.tasks || []).length);
+  document.body.classList.toggle("on-map", onMap);
+  document.getElementById("map").hidden = !onMap; app.hidden = onMap;
+  document.getElementById("mapcontrols").hidden = !onMap;
+  document.getElementById("controls").hidden = onMap || page === "p";
+  document.querySelectorAll(".topnav a").forEach((a, i) => { if ((i === 0) === onMap) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (onMap) PKMap.show(DATA, rest[0], rest[1], rest.slice(2).join("/"));
+  else if (page === "p") project(rest[0], rest[1] || "overview", rest.slice(2).join("/"));
+  else overview();
 }
 async function init() {
   const r = await fetch("data/projects.json", {cache: "no-cache"});
@@ -247,6 +262,9 @@ async function init() {
   const saved = localStorage.getItem("pk-show"); if (saved) document.getElementById("show").value = saved;
   document.getElementById("q").addEventListener("input", overview);
   document.getElementById("show").addEventListener("change", e => { localStorage.setItem("pk-show", e.target.value); overview(); });
+  document.getElementById("scope").innerHTML = `<option value="">All projects</option>${DATA.projects.filter(p => (p.tasks || []).length).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}`;
+  document.getElementById("scope").addEventListener("change", e => PKMap.scope(e.target.value));
+  document.getElementById("search").addEventListener("click", () => PKMap.search());
   addEventListener("hashchange", route);
   route();
 }

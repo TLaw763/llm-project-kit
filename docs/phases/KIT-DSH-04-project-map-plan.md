@@ -1,7 +1,7 @@
 # Slice plan: KIT-DSH-04 Project map
 
 - **Tracker item / phase:** KIT-DSH-04 · rollout and dogfooding
-- **Decisions it depends on:** D-021, D-006, D-009
+- **Decisions it depends on:** D-021 (Spine amended 2027-01-02: the Git history), D-006, D-009
 - **Grill:** 2027-01-01: the owner said yes to the views, the opening page, finished tasks and a neutral look with a theme (D-021)
 - **Branch:** `feat/KIT-DSH-04-project-map`
 - **Mode:** A direct
@@ -13,10 +13,10 @@
 ## Changes
 | Area | Files | What changes |
 |---|---|---|
-| data | `dashboard/build.py` | tasks with area, needs, state and rank (from `next-task.sh --tsv`); copies all site files and an optional theme |
-| logic | `dashboard/site/graph.js` | network, chains, ripple and the four layouts. No page access, so it can be tested |
+| data | `dashboard/build.py` | Git history with its branches (and GitHub, when `gh` is there); tasks with area, needs, state and rank (from `next-task.sh --tsv`); copies all site files and an optional theme |
+| logic | `dashboard/site/graph.js` | network and the four layouts. No page access, so it can be tested |
 | page | `dashboard/site/map.js`, `map.css`, `index.html` | drawing, zoom, panel, search, keyboard |
-| tests | `tests/map.test.mjs`, `tests/smoke.sh` | layouts and data |
+| tests | `tests/map.test.cjs`, `tests/smoke.sh` | layouts and data |
 | docs | README, architecture | |
 
 ## Checks
@@ -27,7 +27,7 @@
 - Slow or unreadable with hundreds of tasks. Tested with the real projects on this machine.
 
 ## Verification plan
-- Unit: layouts, chains, cycles, unknown needs, trackers on `T-012`.
+- Unit: layouts, branches, cycles, unknown needs, trackers on `T-012`.
 - End-to-end: build from real projects, including the `cards-core` trial branch, and look at each view.
 - Manual (owner): use it on the cards project.
 

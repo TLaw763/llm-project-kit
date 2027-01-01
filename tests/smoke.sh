@@ -137,6 +137,70 @@ assert demo["links"][0]["href"] == "sites/demo/"
 PY
 [ -f "$tmp/dash/index.html" ] && [ -f "$tmp/dash/files/demo/PROJECT_STATUS.md" ]
 
+# The map's page files, its tasks, and a theme only when one is given.
+for f in graph.js map.js map.css theme.css; do [ -f "$tmp/dash/$f" ]; done
+[ ! -s "$tmp/dash/theme.css" ]
+printf ':root{--accent:#123456}\n' > "$tmp/theme.css"
+
+# Branches on the map. One merge commit, one squash, one open branch, one left behind after its
+# squash, and a commit that only mentions an open pull request. Git alone first, then with GitHub.
+g() { git -C "$tmp/h" -c user.name=ci -c user.email=ci@example.com "$@"; }
+add() { echo "$1" > "$tmp/h/$1"; g add -A; g commit -qm "$2"; }
+cp -r "$tmp/p" "$tmp/h"; g switch -qC main; add one "one"
+# An old commit message that isn't UTF-8 must not stop the build.
+echo odd > "$tmp/h/odd"; g add -A; printf 'caf\351' > "$tmp/msg"; g commit -qF "$tmp/msg" 2>/dev/null
+g switch -qc feat/T-001-merged; add two "two"; g switch -q main; add three "three"
+g merge -q --no-ff -m "Merge pull request #1 from me/feat/T-001-merged" feat/T-001-merged
+g branch -qD feat/T-001-merged
+g switch -qc feat/squashed; add four "four"; add five "five"; g switch -q main
+fork="$(g rev-parse HEAD)"; add six "six"
+g merge -q --squash feat/squashed >/dev/null 2>&1; g commit -qm "Squashed work (#2)"; squash="$(g rev-parse HEAD)"
+g switch -qc feat/open; add seven "seven"; g switch -q main; add eight "docs: that one is in review (#3)"
+g tag v1
+printf '# Registry\n\n| Project | Path | Repo | What it is | Added |\n|---|---|---|---|---|\n| Hist | `%s/h` | - | Git | 2026-01-01 |\n' "$tmp" > "$tmp/hist.md"
+cat > "$tmp/bin/gh" <<FAKE
+#!/usr/bin/env bash
+cat <<'JSON'
+{"data":{"repository":{"pullRequests":{"nodes":[
+{"number":3,"title":"Open work","state":"OPEN","headRefName":"feat/open","headRefOid":"$(g rev-parse feat/open)","baseRefName":"main","mergeCommit":null,
+ "first":{"totalCount":1,"nodes":[{"commit":{"parents":{"nodes":[{"oid":"$squash"}]}}}]},"commits":{"nodes":[]}},
+{"number":1,"title":"An older one with the same name","state":"CLOSED","headRefName":"feat/squashed","headRefOid":"cccccccccccc","baseRefName":"main","mergeCommit":null,
+ "first":{"totalCount":0,"nodes":[]},"commits":{"nodes":[]}},
+{"number":2,"title":"Squashed work","state":"MERGED","headRefName":"feat/squashed","headRefOid":"$(g rev-parse feat/squashed)","baseRefName":"main","mergeCommit":{"oid":"$squash"},
+ "first":{"totalCount":2,"nodes":[{"commit":{"parents":{"nodes":[{"oid":"$fork"}]}}}]},
+ "commits":{"nodes":[{"commit":{"oid":"aaaaaaaaaaaa","messageHeadline":"four","committedDate":"2026-01-01T10:00:00Z"}},{"commit":{"oid":"bbbbbbbbbbbb","messageHeadline":"five","committedDate":"2026-01-01T11:00:00Z"}}]}}
+]}}}}
+JSON
+FAKE
+chmod +x "$tmp/bin/gh"
+python3 "$root/dashboard/build.py" --registry "$tmp/hist.md" --out "$tmp/git" --theme "$tmp/theme.css" >/dev/null
+PATH="$tmp/bin:$PATH" python3 "$root/dashboard/build.py" --registry "$tmp/hist.md" --out "$tmp/hub" --github >/dev/null
+grep -q 123456 "$tmp/git/theme.css"
+if python3 "$root/dashboard/build.py" --registry "$tmp/hist.md" --out "$tmp/no" --theme "$tmp/none.css" 2>/dev/null; then echo "a missing theme should fail"; exit 1; fi
+python3 - "$tmp/dash/data/projects.json" "$tmp/git/data/projects.json" "$tmp/hub/data/projects.json" <<'PY'
+import json, sys
+demo, plain, hub = (json.load(open(f))["projects"][0] for f in sys.argv[1:])
+t = {x["id"]: x for x in demo["tasks"]}
+assert t["T-001"]["title"] == "Demo task" and t["ST-FND-01"]["rank"] == 1, t
+def look(p):
+    h = p["history"]; text = [c["text"].replace("\ufffd", "é") for c in h["commits"]]   # some Git versions repair it
+    assert h["main"] == "main" and h["commits"][-1]["tags"] == ["v1"], h
+    return {b["title"]: (b["name"], text[b["from"]], None if b["into"] is None else text[b["into"]], [c["text"] for c in b["commits"]], b["tasks"]) for b in h["branches"]}
+p, h = look(plain), look(hub)
+merged = ("feat/T-001-merged", "café", "Merge pull request #1 from me/feat/T-001-merged", ["two"], ["T-001"])
+assert p["two"] == merged and h["two"] == merged, (p, h)
+# Git alone knows where a squash landed; GitHub knows where it left and what was on it.
+assert p["Squashed work"] == ("", "six", "Squashed work (#2)", [], []), p
+assert h["Squashed work"] == ("feat/squashed", "Merge pull request #1 from me/feat/T-001-merged", "Squashed work (#2)", ["four", "five"], []), h
+assert p["seven"][:3] == ("feat/open", "Squashed work (#2)", None) and h["Open work"][:3] == ("feat/open", "Squashed work (#2)", None), (p, h)
+assert "five" not in p and "five" not in h, "a branch whose work is on main isn't open"
+assert not any("in review" in k for k in h) and len(h) == 3, h
+PY
+
+# The map's layouts. CI has node; without it they're skipped here.
+if command -v node >/dev/null; then node --test "$root/tests/map.test.cjs" >"$tmp/map.log" || { cat "$tmp/map.log"; exit 1; }
+else echo "smoke: no node here, so tests/map.test.cjs was skipped"; fi
+
 # The registry status names each project's next task, using the kit's ranking.
 out="$(bash "$kit/registry.sh" status)"
 grep -q 'Next: ST-FND-01 Bootstrap session' <<<"$out"
