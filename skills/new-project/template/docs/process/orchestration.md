@@ -46,7 +46,7 @@ Model names as of 2027-01-01. The tiers are the rule; the names go out of date. 
 - Effort above medium needs the owner's explicit yes.
 - You usually can't change your own model mid-session. Recommend standard tier, low effort, for the next coordinator session.
 
-**Escalate** for a shown capability limit, a specific unsolved problem, unexpected architectural complexity, a substantive review finding or a real safety risk. Slow progress alone isn't a reason. Raise the effort first, then the model, not both at once without a reason. Pass on what's already been found. Once the hard part is solved, go back down.
+**Escalate** for a shown capability limit, a specific unsolved problem, unexpected architectural complexity, a substantive review finding or a real safety risk. Slow progress alone isn't a reason. From low, raise the effort to medium first and keep the model. When medium isn't enough, ask the owner: higher effort, or the next tier up? Say which you'd pick and why. Pass on what's already been found. Once the hard part is solved, go back down.
 
 ## 3. Brief, then leave it alone
 
@@ -90,12 +90,12 @@ These also stop an agreed plan (AGENTS.md §5). Save finished work first (commit
 - A provider reaches its usage limit. Don't switch provider to get around it, and don't treat a reset as the go to resume paused work.
 - A second round of corrections is needed on the same PR.
 - High-risk work turns up that the plan didn't expect.
-- The right model or effort can't be selected.
+- The right model or effort can't be selected, or medium effort isn't enough (§2).
 - A blocker prevents finishing safely, or the agreed scope is done.
 
 ## 7. Usage is checked afterwards, not during
 
-No token counting, usage polling, ledgers, monitoring scripts or usage reports during the work. The owner reviews usage later from the records the tools already keep; leave those alone. In such a review, a coordinator share under 15% of all tokens is a first target and 10% a later one. Neither outranks the engineering.
+No token counting, usage polling, ledgers, monitoring scripts or usage reports during the work. The owner reviews usage later from the records the tools already keep; leave those alone. Such a review looks at usage per accepted PR and the number of correction rounds, not at the coordinator's share of tokens: direct work raises that share and extra delegation lowers it. Count cached input separately, because it dominates raw totals. No usage figure outranks the engineering.
 
 A trial period may add temporary limits. Write them in `context/working-rules.md` with an end date, not here.
 
