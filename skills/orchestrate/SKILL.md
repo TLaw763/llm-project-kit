@@ -16,6 +16,6 @@ Then:
 2. **For B or C, check which models and effort levels this machine offers**, pick from the routing table, and name both in every delegation. Never let an agent inherit your model by leaving it out.
 3. **Write the brief** from the policy's template, and nothing beyond it.
 4. **Take the result through independent review**, with corrections going back to the same builder.
-5. **Stop and ask the owner** at any of the policy's stop points.
+5. **Stop and ask the owner** at any of the policy's stop points, unless the owner's "Delegation limits" rule (policy §6) says otherwise.
 
 This skill doesn't give permission to delegate, merge, deploy or spend. The project's rules and the owner do.
