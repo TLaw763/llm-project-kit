@@ -14,7 +14,7 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-The 1.6.0 rollout: 10 of 12 projects are on it (2027-01-01). The last two have open PRs that wait until their paused builds resume. 1.7.0 is not installed or rolled out to projects yet.
+Nothing. 1.7.0 is installed on both machines, and all 12 other projects are on it (2027-01-01).
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-006: reassess priorities (T-007, tasks across all projects on the dashboard, waits on it)
@@ -22,7 +22,7 @@ The 1.6.0 rollout: 10 of 12 projects are on it (2027-01-01). The last two have o
 3. T-008: make the new-project skill available to Codex
 
 ## Waiting on the owner
-The last two kit update PRs: they need their full checks first, once the owner resumes those builds.
+Nothing.
 
 ## Known risks
 - Not tested on macOS: the owner has no Mac (T-003).
