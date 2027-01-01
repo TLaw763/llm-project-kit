@@ -184,8 +184,62 @@ is "$(cat NOTES.md)" '[plan](docs/archive/T-005-import-plan.md)' 'links in a roo
 is "$(order)" 'T-006' 'archiving frees the task that needed it'
 bash scripts/check-context.sh >/dev/null || fail 'check-context after archiving'
 
-# The reference goes in the right column, and a Done table without one stops the archive.
+# Proof: a note that says what the task needs is archived only when it has it, with evidence.
+# A note without those lines (T-005 above) or with "none" isn't checked.
 git add -A && git commit -qm archived
+# proof <archived|refused> <text expected in the output> <lines in the note>
+proof() {
+  local rc=0 out got=archived
+  printf '# T-006\n\n%s\n' "$3" > docs/tasks/T-006.md; git add docs/tasks/T-006.md
+  before="$(git status --porcelain)"
+  out="$(bash scripts/archive.sh T-006 '#36' --date 2026-06-10 2>&1)" || rc=$?
+  [ "$rc" -eq 0 ] || got=refused
+  is "$got" "$1" "proof [$3]: $out"; has "$out" "$2"
+  if [ "$got" = refused ]; then is "$(git status --porcelain)" "$before" 'a refused archive changes nothing'; fi
+  row="$(grep '^| T-006 ' docs/tracker.md)"; kept="$(cat docs/archive/T-006.md 2>/dev/null || true)"
+  git reset -q --hard
+}
+need='- **Proof needed:**' got='- **Proof reached:**' waive='- **Proof waived:**'
+proof archived 'is archived' "$need none"
+proof archived 'is archived' "$need"
+proof archived 'is archived' "$got built"
+proof refused 'needs "tested" and records no proof yet' "$need tested"
+proof refused 'has reached "built"' "$need tested
+$got built: make, 2026-06-09"
+proof refused 'says so without evidence' "$need tested
+$got tested"
+proof refused 'says so without evidence' "$need tested
+$got tested: <what ran>"
+proof refused 'records no proof yet' "$need tested
+$got not tested yet: no device"
+proof refused '"testd" is not a level' "$need testd
+$got accepted: owner, 2026-06-09"
+proof refused 'records no proof yet' "$need tested
+<!--
+$got tested: an example
+-->"
+proof archived 'is archived' "$need \`Tested\`
+$got **tested**, 31/31 passed, 2026-06-09"
+proof archived 'is archived' "$need integrated (with the importer)
+$got built: make
+$got real use: imported the June file on the office PC, 2026-06-09"
+hasnt "$row" 'waived'
+proof refused 'Only if the owner decides' "$need accepted
+$waive owner, 2026-06-09:"
+proof refused 'Only if the owner decides' "$need accepted
+$waive too slow to test"
+proof archived 'proof waived by the owner' "$need real use
+$got tested: 31/31
+$waive owner, 2026-06-09: \"no test device until July\""
+has "$row" '#36 · proof waived by the owner · [note](archive/T-006.md)'; has "$kept" 'no test device until July'
+# The template as it comes: refused until it's filled in.
+proof refused 'is not a level' "$(cat docs/templates/task-note.md)"
+# A task without a note isn't checked either, and the proof lines don't disturb the ranking.
+echo "$need tested" > docs/tasks/T-006.md; is "$(order)" 'T-006' 'ranking with proof lines'
+git reset -q --hard; git rm -q docs/tasks/T-006.md; bash scripts/archive.sh T-006 - >/dev/null || fail 'a task without a note'
+git reset -q --hard
+
+# The reference goes in the right column, and a Done table without one stops the archive.
 sed 's,^| ID | Item | Done (date) | PR / SHA |,| ID | Item | Pri | Link |,' docs/tracker.md > "$tmp/t" && cp "$tmp/t" docs/tracker.md
 limit bash scripts/archive.sh T-006 '#35' >/dev/null
 has "$(tail -n 1 docs/tracker.md)" '| T-006 | Next | | #35 · [note](archive/T-006.md)'
