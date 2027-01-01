@@ -28,6 +28,7 @@ In Claude Code:
 | `new-project` | "Start a new project called …" / "Set up the project kit in this repo", or just start planning a new app, platform or rebuild | Copies the project system into a new or existing folder (never overwrites a file), sets up git and, if you say yes, a private GitHub repo, registers the project, then runs the bootstrap session: machine check, interview, inbox sort, starter decisions, roadmap and first tracker items. On an existing repo it reads the code, docs and history first and asks you only to confirm. |
 | `update-project` | "Update this project to the latest kit" / "Update all my projects" | Brings a project that is already on the kit up to the installed version, on a branch with a PR. Your own edits to the kit's files stay. |
 | `projects` | "What's going on across my projects?" / "What's ready or outstanding?" | Reads every registered project's status, handoff, git state and open PRs, then answers in four groups: what needs you, what the assistant can do next, what's stale, and which project to work on. |
+| `orchestrate` | "Delegate this" / "Use a builder and a reviewer", or whenever the assistant is about to start another agent | Decides whether the work needs delegating at all, then picks the smallest suitable model and effort, writes a short brief and keeps the review independent. The policy is `docs/process/orchestration.md` in each project, so other assistants follow it too. These are instructions, not a technical lock. |
 
 ### It starts by itself when a project starts
 
@@ -78,7 +79,7 @@ docs/
   architecture.md · roadmap.md · phases/ · adrs/
   handover/                docs for whoever takes it over, plus the clean-room check
   session-notes/           incident notes and investigations
-  process/                 bootstrap, decisions, git workflow, testing, communication style
+  process/                 bootstrap, decisions, git workflow, testing, orchestration, communication style
   templates/               task note, slice plan, manual check, phase gate, session note, handover check
 inbox/                     dump scattered notes here for the bootstrap session to sort
 scripts/
