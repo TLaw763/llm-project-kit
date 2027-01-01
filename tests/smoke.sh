@@ -54,6 +54,10 @@ export PROJECT_KIT_LESSONS_DIR="$tmp/lessons"
 mkdir "$tmp/plain"
 out="$(printf '{"cwd":"%s"}' "$tmp/plain" | bash "$root/hooks/session-start.sh")"
 grep -q 'project-kit:new-project' <<<"$out"
+# It checks the idea before it offers the setup; the skill and a project's AGENTS.md say the same.
+grep -q 'check the idea first.*offer once' <<<"$out"
+grep -q '^## 0. Check the idea, offer, then lead' "$kit/SKILL.md"
+grep -q 'A big new idea.*check it first' "$tmp/p/AGENTS.md"
 out="$(printf '{"cwd":"%s"}' "$tmp/p" | bash "$root/hooks/session-start.sh")"
 [ -z "$out" ] || { echo "start hook should be quiet inside a kit project"; exit 1; }
 
