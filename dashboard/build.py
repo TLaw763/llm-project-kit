@@ -133,7 +133,8 @@ def items(text: str) -> list[str]:
 
 def strip_md(s: str) -> str:
     s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
-    return re.sub(r"[*_`]", "", s).strip()
+    # An underscore inside a word belongs to it: generate_report.py.
+    return re.sub(r"[*`]|(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])", "", s).strip()
 
 
 def git(path: Path, *args: str) -> str:
