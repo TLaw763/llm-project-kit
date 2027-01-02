@@ -14,7 +14,7 @@
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-1.10.0 is on both machines and merged in 11 of the 12 other projects (2027-01-02); the last is [corner-server #45](https://github.com/TLaw763/corner-server/pull/45), waiting for CI. Their tasks keep `T-012` numbers until their ranking sessions (KIT-TSK-04). A trial of the new task IDs for `cards-core` is on a local, unpushed branch there (`test/project-kit-1.8.0`).
+Nothing. 1.10.0 is on both machines and in all 12 other projects (2027-01-02). Their tasks keep `T-012` numbers until their ranking sessions (KIT-TSK-04). A trial of the new task IDs for `cards-core` is on a local, unpushed branch there (`test/project-kit-1.8.0`).
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-001: server-hosted hub
