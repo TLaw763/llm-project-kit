@@ -65,6 +65,19 @@ grep -q 'docs/process/orchestration.md' "$tmp/p/AGENTS.md"
 [ -f "$root/skills/orchestrate/../new-project/template/docs/process/orchestration.md" ]
 grep -qF '../new-project/template/docs/process/orchestration.md' "$root/skills/orchestrate/SKILL.md"
 
+# Agents write to each other compactly; what people read stays in plain English.
+grep -q '^SEEN: ' "$tmp/p/docs/process/orchestration.md"; grep -q 'a person reads stays in plain English' "$tmp/p/docs/process/orchestration.md"
+
+# The session steps are in their own file. Every section AGENTS.md and the commands name exists there.
+steps="$tmp/p/docs/process/sessions.md"; n=0
+while IFS= read -r section; do
+  grep -qxF "## $section" "$steps" || { echo "sessions.md lacks: $section"; exit 1; }; n=$((n + 1))
+done < <(sed -n '/^| The owner says/,/^$/s/^| .* | \(.*\) |$/\1/p' "$tmp/p/AGENTS.md" | grep -v '^Section$'; sed -n 's/^Follow "\([^"]*\)" in `docs.process.sessions.md`.*/\1/p' "$tmp/p/.claude/commands/"*.md)
+[ "$n" -eq 9 ] || { echo "expected 9 references to sessions.md, found $n"; exit 1; }
+# AGENTS.md is sent with every step, so it stays small. Long sessions summarise themselves.
+[ "$(wc -c < "$tmp/p/AGENTS.md")" -le 16000 ] || { echo "AGENTS.md is over 16000 bytes: move detail to docs/process/"; exit 1; }
+python3 -c 'import json,sys; assert int(json.load(open(sys.argv[1]))["env"]["CLAUDE_CODE_AUTO_COMPACT_WINDOW"]) >= 100000' "$tmp/p/.claude/settings.json"
+
 # The limits an owner can change: three defaults in the policy's stop points, and one rule that changes them.
 policy="$tmp/p/docs/process/orchestration.md"
 [ "$(sed -n '/^## 6/,/^## 7/p' "$policy" | grep -c '^- .*(\*default\*')" -eq 3 ]

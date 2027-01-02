@@ -2,20 +2,21 @@
 
 > Where this task stands now, for a session that knows nothing about it. Rewrite it; don't append. Under 8 KB.
 
-**Updated:** 2027-01-02 · **Branch:** `spike/KIT-AGT-02-token-savings` (not pushed) · **PR:** _none yet_
+**Updated:** 2027-01-02 · **Branch:** `spike/KIT-AGT-02-token-savings` · **PR:** _opened from this branch_
 
 ## Outcome
-We know where the tokens go in orchestrated work, and the owner has chosen which savings to build. Everything a person reads stays in plain English.
+Sessions start smaller and stay shorter, and agents write to each other compactly (D-023, version 1.11.0). Everything a person reads stays in plain English.
 
 ## Next step
-1. The owner picks a direction (see "Options"). Record it in `docs/decision-register.md`, then plan the change.
-2. Wait for KIT-AGT-01 (PR #21) to merge before editing `docs/process/orchestration.md` or `AGENTS.md`: it changes both.
+1. The owner reviews the PR and says "merge". Merging publishes the plugin.
+2. Update the plugin on both machines, then bring the 12 projects to 1.11.0 (`update-project`). A project that edited `AGENTS.md` §2, §3 or §6 may get a marked conflict there.
+3. Ask the owner about two savings outside this repo: switch the Vercel plugin off in projects that don't use Vercel (about 3,400 tokens in every step), and shorten the workspace `CLAUDE.md` files above the projects (about 11k characters).
 
 ## Where it stands
-- **Proof needed:** none (research; the change that follows gets its own level)
-- **Done and verified:** the measurements below, 2027-01-02.
-- **Done, not verified:** the ceiling for shorthand is an estimate. Shorthand was tried on one made-up brief and one made-up report.
-- **Not done:** whether agents do equally good work from compact briefs; how much each startup saving gives; any change to the policy.
+- **Proof needed:** automated tests, plus real use for a week or two
+- **Done and verified (2027-01-02):** the measurements below. The setting, set in project settings, makes a session summarise itself: with 100000, a Haiku 5.5 session did so four times at 67,000 to 71,000 tokens and finished its task; the same work without it reached 226,625 with no summary. Haiku 5.5 and Sonnet 5.6 each answered 10 of 10 questions from a compact brief, as from the plain one.
+- **Done, not verified:** 200000 acting at about 170k is worked out from the test at 100000. The expected saving, 43 to 50% of main-session input, is a simulation over past sessions, not a measured result. One made-up brief was tested, not a real delegated task.
+- **Not done:** the two savings outside this repo (step 3).
 
 ## Findings
 Source: Claude Code's local transcripts on one machine, 35 main sessions and 26 subagents. Delegates on other providers aren't included. Some of the work was on this kit, which inflates the kit-docs share.
@@ -44,11 +45,10 @@ Shorthand against plain English, same facts, real token counts (one sample each)
 
 Ceiling for shorthand in all briefs and reports, counting that the coordinator re-reads a report on every later turn: about 0.9M tokens, under 0.5% of the total.
 
-## Options
-- **A. Compact briefs and reports:** fixed fields, no filler, normal words. Small saving, cheap to add, and the owner can still check what an agent was told.
-- **B. Smaller startup and shorter sessions:** a shorter `AGENTS.md`, fewer unneeded skills and plugins, delegates that load only what they need, less tool output. The larger saving, and more work.
-- **Recommended:** B first, with A added to the same change.
-- **Not recommended:** a private code. It saves little more, and a misread brief costs a correction round.
+## What was chosen, and what wasn't
+- **Built:** `AGENTS.md` from 18,967 to 15,025 bytes, session steps in `docs/process/sessions.md`, earlier summaries, compact briefs and reports, the Vercel plugin off in this repo.
+- **Session limit, simulated saving on main-session input:** 250k 28 to 31%, 200k 43 to 50%, 150k 49 to 55%. 200k gets most of it with fewer summaries.
+- **Rejected:** a private code (a misread brief costs a correction round, and it saves little more), and a hard cap on command output (about break-even: the extra calls cost what it saves).
 
 ## Good to know
 - Decisions: D-015 and D-018 (orchestration policy). Its §7 rules out counting tokens during work; this was a look back at existing records.

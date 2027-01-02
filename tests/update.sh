@@ -78,7 +78,7 @@ git ls-files | grep -vE '^(\.claude/settings\.json|docs/tracker\.md|docs/templat
 import json
 p = ".claude/settings.json"; s = json.load(open(p))
 s["permissions"]["allow"] = ["Bash(mine:*)"] + [x for x in s["permissions"]["allow"] if x != "Bash(rg:*)"]
-s["permissions"]["deny"].append("Read(./private/**)"); s["permissions"]["defaultMode"] = "default"; s["model"] = "opus"
+s["permissions"]["deny"].append("Read(./private/**)"); s["permissions"]["defaultMode"] = "default"; s["model"] = "opus"; s["env"] = {"MINE": "1"}
 json.dump(s, open(p, "w"), indent=4)
 PY
 push . edits
@@ -96,6 +96,7 @@ text = open(sys.argv[1]).read(); s = json.loads(text); p = s["permissions"]
 assert p["allow"][0] == "Bash(mine:*)" and "Bash(bash scripts/next-task.sh:*)" in p["allow"], p["allow"]
 assert "Bash(rg:*)" not in p["allow"] and "Read(./private/**)" in p["deny"] and "Bash(rm -rf:*)" in p["deny"], p
 assert p["defaultMode"] == "default" and s["model"] == "opus" and "UserPromptSubmit" in s["hooks"], s
+assert s["env"] == {"MINE": "1", "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"}, s["env"]
 assert len(p["allow"]) == len(set(p["allow"])) and '\n    "' in text, "duplicates or indentation"
 PY
 
