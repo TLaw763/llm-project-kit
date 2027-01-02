@@ -103,6 +103,7 @@ context/
 docs/
   decision-register.md     D-001… every decision: options, choice, your words, consequences
   tracker.md               APP-PAY-05… every work item, in the order you agreed, with priority, urgency and what it needs
+  findings.md              bugs and gaps agents noticed but didn't fix, until you've reviewed them
   tasks/                   one note per open task: where it stands, next step
   archive/                 finished tasks' notes and plans, old handoffs
   product-scope.md         what it is, and what it is not
