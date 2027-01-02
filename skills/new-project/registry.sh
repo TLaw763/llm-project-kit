@@ -28,7 +28,7 @@ Projects on this machine that run on the project kit. Each one has `AGENTS.md`, 
 MD
 }
 
-rows() { [ -f "$reg" ] && grep -E '^\| ' "$reg" | grep -vE '^\| (Project|---)' ; }
+rows() { [ -f "$reg" ] && grep -E '^\| ' "$reg" | grep -vE '^\| *(Project *\| *Path *\||:?---)' ; }
 
 field() { awk -F'|' -v n="$1" '{ gsub(/^ +| +$/, "", $(n+1)); print $(n+1) }'; }
 

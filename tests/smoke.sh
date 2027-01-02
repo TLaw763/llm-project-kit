@@ -34,6 +34,14 @@ bash "$kit/registry.sh" add p2 "$tmp/p" - "renamed" >/dev/null
 [ "$(bash "$kit/registry.sh" list | wc -l)" -eq 1 ]
 out="$(bash "$kit/registry.sh" status)"
 grep -q 'Bootstrap' <<<"$out"
+# Only the table's header is skipped, not a project whose name starts with "Project".
+mkdir "$tmp/px"; printf '| ID | Item | Status |\n|---|---|---|\n| PX-FND-01 | Run `make_report.py` and _check_ it | todo |\n' > "$tmp/px/t.md"
+mkdir "$tmp/px/docs"; mv "$tmp/px/t.md" "$tmp/px/docs/tracker.md"
+PROJECT_KIT_REGISTRY="$tmp/px.md" bash "$kit/registry.sh" add "Project Example" "$tmp/px" - x >/dev/null
+[ "$(PROJECT_KIT_REGISTRY="$tmp/px.md" bash "$kit/registry.sh" list | wc -l)" -eq 1 ]
+# A title keeps the underscores inside its words and loses the ones that mean emphasis.
+python3 "$root/dashboard/build.py" --registry "$tmp/px.md" --out "$tmp/pxd" >/dev/null
+grep -q '"title": "Run make_report.py and check it"' "$tmp/pxd/data/projects.json"
 
 # Project codes: made from the name, different across the registry, and the project's own doesn't count.
 code() { bash "$kit/project-code.sh" suggest "$@"; }

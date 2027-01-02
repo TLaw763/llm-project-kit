@@ -138,7 +138,7 @@ function md(src, ctx) {
 }
 
 const statusClass = s => /done|complete/.test(s) ? "ok" : /block|owner/.test(s) ? "warn" : /progress|review/.test(s) ? "" : "dim";
-const plain = s => String(s || "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
+const plain = s => String(s || "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*`]|(^|[^A-Za-z0-9])_+|_+(?![A-Za-z0-9])/g, "$1");
 function progress(p) {
   const c = p.counts; if (!c || !(c.active + c.done)) return "";
   const pct = Math.round(100 * c.done / (c.active + c.done));
