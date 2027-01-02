@@ -2,21 +2,22 @@
 
 > Where this task stands now, for a session that knows nothing about it. Rewrite it; don't append. Under 8 KB.
 
-**Updated:** 2027-01-02 · **Branch:** `spike/KIT-AGT-02-token-savings` · **PR:** _opened from this branch_
+**Updated:** 2027-01-02 · **Branch:** none, merged · **PR:** #22 (`2e9ceff`), merged 2027-01-02
 
 ## Outcome
 Sessions start smaller and stay shorter, and agents write to each other compactly (D-023, version 1.11.0). Everything a person reads stays in plain English.
 
 ## Next step
-1. The owner reviews the PR and says "merge". Merging publishes the plugin.
-2. Update the plugin on both machines, then bring the 12 projects to 1.11.0 (`update-project`). A project that edited `AGENTS.md` §2, §3 or §6 may get a marked conflict there.
+1. From 2027-01-16: measure real sessions that started on 1.11.0, with the same numbers as under Findings (context at the start, average context per turn, how often a session summarised itself). Compare, record the result here, then archive.
+2. Update the plugin and the project folders on the iMac server, if the owner says so.
 3. Ask the owner about two savings outside this repo: switch the Vercel plugin off in projects that don't use Vercel (about 3,400 tokens in every step), and shorten the workspace `CLAUDE.md` files above the projects (about 11k characters).
 
 ## Where it stands
 - **Proof needed:** automated tests, plus real use for a week or two
 - **Done and verified (2027-01-02):** the measurements below. The setting, set in project settings, makes a session summarise itself: with 100000, a Haiku 5.5 session did so four times at 67,000 to 71,000 tokens and finished its task; the same work without it reached 226,625 with no summary. Haiku 5.5 and Sonnet 5.6 each answered 10 of 10 questions from a compact brief, as from the plain one.
 - **Done, not verified:** 200000 acting at about 170k is worked out from the test at 100000. The expected saving, 43 to 50% of main-session input, is a simulation over past sessions, not a measured result. One made-up brief was tested, not a real delegated task.
-- **Not done:** the two savings outside this repo (step 3).
+- **Rolled out (2027-01-02):** the plugin on the development computer, and all 12 other projects by PR. Open sessions keep the old rules until they restart.
+- **Not done:** the plugin on the iMac server, the measurement (step 1), the two savings outside this repo (step 3).
 
 ## Findings
 Source: Claude Code's local transcripts on one machine, 35 main sessions and 26 subagents. Delegates on other providers aren't included. Some of the work was on this kit, which inflates the kit-docs share.

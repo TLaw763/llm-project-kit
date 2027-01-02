@@ -7,14 +7,14 @@
 | | |
 |---|---|
 | **Project** | LLM project kit: a Claude Code plugin that gives long-running AI-assisted projects a memory in the repo (handoff, decisions, tracker, lessons) and a dashboard across them |
-| **Status** | 1.10.0 released 2027-01-02 (agents log what they find outside their task, and the owner reviews it; D-022). It follows 1.9.0 (the project map, D-021) |
+| **Status** | 1.11.0 released 2027-01-02 (sessions start smaller and summarise earlier, agents brief each other compactly; D-023). It follows 1.10.0 (agents log what they find outside their task, D-022) |
 | **Phase** | Rollout and dogfooding ([roadmap](docs/roadmap.md)) |
 | **Stack** | Bash, Python 3 (standard library only), one static HTML page; Claude Code plugin manifests |
 | **Runs on / hosting** | Users' machines through the plugin marketplace; nothing hosted |
 | **Repo** | [TLaw763/llm-project-kit](https://github.com/TLaw763/llm-project-kit) (public) |
 
 ## In flight
-Nothing. 1.10.0 is on both machines and in all 12 other projects (2027-01-02). Their tasks keep `T-012` numbers until their ranking sessions (KIT-TSK-04). A trial of the new task IDs for `cards-core` is on a local, unpushed branch there (`test/project-kit-1.8.0`).
+Nothing. 1.11.0 is on the development computer and in all 12 other projects (2027-01-02); the iMac server's plugin is still on 1.10.0. Its real saving is measured from 2027-01-16 (KIT-AGT-02). Their tasks keep `T-012` numbers until their ranking sessions (KIT-TSK-04). A trial of the new task IDs for `cards-core` is on a local, unpushed branch there (`test/project-kit-1.8.0`).
 
 ## Next up (top 3; full list in [tracker](docs/tracker.md))
 1. T-001: server-hosted hub
@@ -22,7 +22,8 @@ Nothing. 1.10.0 is on both machines and in all 12 other projects (2027-01-02). T
 3. KIT-DSH-06: the map's Decisions and Axo views
 
 ## Waiting on the owner
-- `cards-core` R-011: keep it, or let review findings that block be fixed as in D-022?
+- Update the plugin and the project folders on the iMac server to 1.11.0?
+- Two savings outside this repo: the Vercel plugin off in projects that don't use Vercel, and shorter shared `CLAUDE.md` files above the projects ([note](docs/tasks/KIT-AGT-02.md)).
 - Vercel says "Account is blocked" on pull requests in `cards-core` and `dean`.
 - The ranking sessions, one per project: a small one first, then this repo.
 
