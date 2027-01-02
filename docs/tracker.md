@@ -57,6 +57,9 @@ Every work item lives here. Notes and the handoff point to items by ID and don't
 | ID | Idea | Raised (date, by) | Notes |
 |---|---|---|---|
 | T-014 | Claude Code hook that blocks a delegation without a named model and effort | 2027-01-01, AI | D-015 is instructions only; this would enforce the part that matters most for usage |
+| KIT-TSK-05 | Ranking follows a task that waits on another project | 2027-01-02, a contributor | Not agreed yet. Today a need in another project counts as unmet until someone removes it. Suggested P2, whenever |
+| KIT-DSH-07 | Project map: clearer lines and progress counts | 2027-01-02, a contributor | Not agreed yet. Suggested P2, whenever. Fits with KIT-DSH-06 |
+| KIT-DSH-08 | Park quiet projects | 2027-01-02, a contributor | Not agreed yet. Suggested P3, whenever |
 
 ## Done
 
