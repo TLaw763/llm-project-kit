@@ -28,5 +28,5 @@ Nothing. 1.11.0 is on the development computer and in all 12 other projects (202
 - The ranking sessions, one per project: a small one first, then this repo.
 
 ## Known risks
-- Not tested on macOS: the owner has no Mac (T-003).
+- Not tested on macOS: the owner has no Mac. A contributor will run the test (accepted 2027-01-02, [T-003](docs/tasks/T-003.md)).
 - The improver calls `claude -p` in the background: a Claude Code CLI change can break it silently (it logs to `reflect.log`).
