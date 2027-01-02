@@ -49,6 +49,7 @@ Every work item lives here. Notes and the handoff point to items by ID and don't
 | KIT-TSK-04 | Ranking sessions: new task IDs and an agreed order for each project | chore | P2 | | | todo | Both | | | D-019, D-020 | 13 projects, one at a time, a small one first (dean has 5 open tasks). Then this repo. Redo `cards-core` from fresh: its trial branch is out of date |
 | T-008 | Make the new-project skill available to Codex | feat | P2 | whenever | | todo | AI | | | | The plugin and its offer are Claude Code only today |
 | T-009 | Permissions: `git push -u origin` is allowed for any branch, so `git push -u origin main` skips the "ask" rule | fix | P2 | whenever | | todo | AI | | | | Template and this repo |
+| KIT-AGT-01 | Log what agents find outside their task, review it with the owner (1.10.0) | feat | P2 | now | | review | AI | | feat/KIT-AGT-01-log-findings | D-022 | Then bring the projects to 1.10.0 |
 | T-011 | `update-project`: don't list squash-merged branches as unmerged; have the skill also put `PROJECT_STATUS.md` "Next up" in the order of `next-task.sh`; say a task note isn't needed when the tracker row holds everything; put dependencies that are only written in a task's notes under Needs, and `machine: <hostname>` on a task tied to one machine; check that the project's own installer or build doesn't ship the kit's `scripts/` | fix | P2 | whenever | | todo | AI | | | D-013 | Found in T-010. `task_branches()` in `update.py` uses `git for-each-ref --no-merged`, which can't see squash merges. Suggested priority and urgency |
 
 ## Inbox / ideas

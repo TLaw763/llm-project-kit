@@ -15,7 +15,8 @@ Then:
 1. **Choose the mode** (A direct, B one builder and one reviewer, C specialists) and say it in one line with the reason. Most work is A: do it yourself and stop here.
 2. **For B or C, check which models and effort levels this machine offers**, pick from the routing table, and name both in every delegation. Never let an agent inherit your model by leaving it out.
 3. **Write the brief** from the policy's template, and nothing beyond it.
-4. **Take the result through independent review**, with corrections going back to the same builder.
-5. **Stop and ask the owner** at any of the policy's stop points, unless the owner's "Delegation limits" rule (policy §6) says otherwise.
+4. **Take the result through independent review**, with what blocks going back to the same builder.
+5. **Log everything else** that you or the agents notice in `docs/findings.md`; don't fix it (policy §4). At the milestone, or when the session ends, go through the list with the owner (`docs/process/grill.md`, "Reviewing findings"). In a project without those files, keep the list in your final report.
+6. **Stop and ask the owner** at any of the policy's stop points, unless the owner's "Delegation limits" rule (policy §6) says otherwise.
 
 This skill doesn't give permission to delegate, merge, deploy or spend. The project's rules and the owner do.

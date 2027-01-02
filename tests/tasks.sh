@@ -351,6 +351,15 @@ for text in '2026-06-09: cards first' '`not needed`, one task'; do
 done
 rm docs/phases/APP-UI-01-plan.md
 
+# Findings: the briefing counts only those waiting for review, and an F- number is used once.
+brief() { CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/session-start.sh 2>/dev/null; }
+case "$(brief)" in *'Findings waiting'*) fail 'no findings yet' ;; esac
+cp docs/findings.md "$tmp/findings"
+awk '{print} /^## /{t = $2} /^[|]---/{ if (t == "To") print "| F-002 | b | x | y | confirmed | fix |\n| F-003 | c | x | y | suspected | drop |"; else print "| F-001 | a | dropped |" }' "$tmp/findings" > docs/findings.md
+has "$(brief)" "review: 2 (docs/findings.md"; bash scripts/check-context.sh >/dev/null || fail 'findings should pass'
+echo '| F-002 | b | fixed |' >> docs/findings.md; check_fails 'duplicate ids in docs/findings.md: F-002'
+cp "$tmp/findings" docs/findings.md
+
 # This repo runs on its own kit: shared files at the root match the template.
 for d in scripts .claude/commands .claude/hooks docs/process docs/templates docs/tasks/README.md docs/archive/README.md docs/session-notes/README.md docs/phases/README.md; do
   while IFS= read -r f; do
